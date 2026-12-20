@@ -26,25 +26,24 @@
     font-size: 13px; z-index: 999;
   }
 
-  /* Lobby & Tabs */
-  #lobby {
+  /* Lobby & Waiting Room */
+  #lobby, #waiting-room {
     flex: 1; display: flex; flex-direction: column; align-items: center;
     justify-content: flex-start; padding: 14px; overflow-y: auto;
     background: radial-gradient(circle, #1a6b41, #0b2919);
   }
+  #waiting-room { display: none; }
   .panel {
     background: rgba(0,0,0,0.52); border: 1px solid rgba(245,197,66,0.45);
-    border-radius: 16px; padding: 18px; width: 100%; max-width: 400px;
+    border-radius: 16px; padding: 18px; width: 100%; max-width: 410px;
     box-shadow: 0 12px 30px rgba(0,0,0,0.5);
   }
   h1 { margin: 0 0 4px; color: var(--gold); text-align: center; font-size: 24px; }
   .sub { text-align: center; font-size: 12px; color: #b8e0c9; margin-bottom: 12px; }
-  .nav-tabs {
-    display: flex; gap: 6px; margin-bottom: 14px;
-  }
+  .nav-tabs { display: flex; gap: 5px; margin-bottom: 12px; }
   .nav-tab {
-    flex: 1; padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(245,197,66,0.35);
-    background: rgba(255,255,255,0.06); color: #dcefe4; font-size: 12px; font-weight: 700;
+    flex: 1; padding: 8px 3px; border-radius: 10px; border: 1px solid rgba(245,197,66,0.35);
+    background: rgba(255,255,255,0.06); color: #dcefe4; font-size: 11px; font-weight: 700;
     cursor: pointer; text-align: center;
   }
   .nav-tab.active { background: var(--gold); color: #1b1300; }
@@ -61,25 +60,36 @@
   .btn.secondary { background: #1565c0; color: #fff; }
   .btn.green { background: #2e7d32; color: #fff; }
   .btn.danger { background: #b71c1c; color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn:active { transform: scale(0.98); }
 
-  .mode-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .mode-grid { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
   .list-item {
     background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 10px; padding: 9px 11px; margin-top: 8px;
-    display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    border-radius: 10px; padding: 9px 10px; margin-top: 7px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 6px;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
   .dot.on { background: #4caf50; box-shadow: 0 0 6px #4caf50; }
-  .dot.off { background: #9e9e9e; }
   .small-btn {
-    padding: 5px 9px; border-radius: 8px; border: none; font-size: 11px;
-    font-weight: 700; cursor: pointer; background: var(--gold); color: #111;
+    padding: 5px 8px; border-radius: 7px; border: none; font-size: 10px;
+    font-weight: 800; cursor: pointer; background: var(--gold); color: #111; white-space: nowrap;
   }
+  .small-btn.blue { background: #1976d2; color: #fff; }
+  .small-btn.red { background: #c62828; color: #fff; }
+  .small-btn.green { background: #2e7d32; color: #fff; }
+
+  .team-box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+  }
+  .team-col {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(245,197,66,0.35);
+    border-radius: 10px; padding: 8px; font-size: 11px;
+  }
+  .team-col h4 { margin: 0 0 5px; color: var(--gold); text-align: center; font-size: 12px; }
+
   .history-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-  .history-table th, .history-table td {
-    border: 1px solid rgba(255,255,255,0.18); padding: 6px; text-align: center;
-  }
+  .history-table th, .history-table td { border: 1px solid rgba(255,255,255,0.18); padding: 6px; text-align: center; }
   .history-table th { background: rgba(245,197,66,0.2); color: var(--gold); }
   .profit { color: #69f0ae; font-weight: 800; }
   .loss { color: #ff5252; font-weight: 800; }
@@ -113,7 +123,8 @@
   }
 
   .table-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 8px; }
-  .seat { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 10; cursor: pointer; }
+  .seat { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 10; }
+  .avatar-wrap { position: relative; }
   .avatar {
     width: 48px; height: 48px; border-radius: 50%;
     background: radial-gradient(circle, #2e7d52, #0b2919);
@@ -122,6 +133,13 @@
     font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
   .seat.active .avatar { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,197,66,0.9); transform: scale(1.08); }
+  .spk-btn {
+    position: absolute; bottom: -2px; right: -8px;
+    background: #1b5e20; border: 1.5px solid #fff; color: #fff;
+    border-radius: 50%; width: 22px; height: 22px; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .spk-btn.muted { background: #b71c1c; }
   .seat-name {
     margin-top: 2px; background: rgba(0,0,0,0.65); padding: 2px 7px;
     border-radius: 8px; font-size: 10px; font-weight: 700; white-space: nowrap;
@@ -203,14 +221,15 @@
 
 <div id="alert-banner"></div>
 
-<!-- LOBBY (Screenshot ALLOWED here!) -->
+<!-- 1. MAIN LOBBY -->
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub">Online Multiplayer • Friends • History Ledger</div>
+    <div class="sub">Worldwide Online • Team-Up • Spectator Co-Play</div>
 
     <div class="nav-tabs">
       <div class="nav-tab active" data-tab="tab-play">🎮 Play</div>
+      <div class="nav-tab" data-tab="tab-online">🌐 Online (<span id="online-count">0</span>)</div>
       <div class="nav-tab" data-tab="tab-friends">👥 Friends</div>
       <div class="nav-tab" data-tab="tab-history">📊 History</div>
     </div>
@@ -226,10 +245,9 @@
         <button type="button" class="btn secondary" id="btn-show-join">👥 Play with Friends (Join Room)</button>
       </div>
 
-      <!-- Create Room Box -->
-      <div id="box-create" style="display:none; margin-top:12px; border-top:1px solid rgba(255,255,255,0.15); padding-top:10px;">
+      <div id="box-create" style="display:none; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px;">
         <label>Custom Room Name (e.g. XYZ / Raipur)</label>
-        <input id="create-room-name" type="text" placeholder="Room name likhein..." value="XYZ" />
+        <input id="create-room-name" type="text" placeholder="Room name..." value="XYZ" />
         <label>Starting Coins (Har player ko)</label>
         <select id="create-start-coins">
           <option value="500">500 Coins</option>
@@ -241,41 +259,73 @@
           <option value="200">200 Coins (1 Dehla = 50)</option>
           <option value="400">400 Coins (1 Dehla = 100)</option>
         </select>
-        <button type="button" class="btn green" id="btn-create-room">Room Banayein & Start</button>
+        <button type="button" class="btn green" id="btn-create-room">Empty Waiting Room Banayein</button>
       </div>
 
-      <!-- Join Room Box -->
-      <div id="box-join" style="display:none; margin-top:12px; border-top:1px solid rgba(255,255,255,0.15); padding-top:10px;">
+      <div id="box-join" style="display:none; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px;">
         <label>Dost ka Room Name Daalein</label>
         <input id="join-room-name" type="text" placeholder="e.g. XYZ" />
         <button type="button" class="btn secondary" id="btn-join-room">Room Mein Enter Karein</button>
       </div>
     </div>
 
-    <!-- TAB 2: FRIENDS (Firebase Online Status & Requests) -->
+    <!-- TAB 2: WORLDWIDE ONLINE PLAYERS -->
+    <div id="tab-online" style="display:none;">
+      <div style="font-size:12px; color:#b8e0c9; margin-bottom:6px;">
+        Duniya bhar ke online players—kisi ko bhi apne room mein invite karein!
+      </div>
+      <div id="worldwide-list"><div class="list-item"><span style="color:#bbb;">Connecting to Firebase...</span></div></div>
+    </div>
+
+    <!-- TAB 3: FRIENDS -->
     <div id="tab-friends" style="display:none;">
       <label>Friend Request Bhejein (Player Name)</label>
       <div style="display:flex; gap:6px;">
-        <input id="friend-search-name" type="text" placeholder="Dost ka exact naam..." />
+        <input id="friend-search-name" type="text" placeholder="Exact naam..." />
         <button type="button" class="small-btn" id="btn-send-req">Send</button>
       </div>
-      <div style="margin-top:10px; font-size:12px; color:var(--gold); font-weight:700;">Friends List (Online Status)</div>
+      <div style="margin-top:10px; font-size:12px; color:var(--gold); font-weight:700;">Friends List</div>
       <div id="friends-list"><div class="list-item"><span style="color:#bbb;">Abhi koi friend nahi hai.</span></div></div>
-      <div style="margin-top:10px; font-size:12px; color:var(--gold); font-weight:700;">Online Players Right Now</div>
-      <div id="online-players-list"><div class="list-item"><span style="color:#bbb;">Loading...</span></div></div>
     </div>
 
-    <!-- TAB 3: HISTORY LEDGER (Screenshot ALLOWED!) -->
+    <!-- TAB 4: HISTORY LEDGER -->
     <div id="tab-history" style="display:none;">
-      <div style="font-size:12px; color:#b8e0c9; text-align:center; margin-bottom:6px;">
-        📸 Is screen ka <b>screenshot</b> aap aasani se le sakte hain!
+      <div style="font-size:11px; color:#69f0ae; text-align:center; margin-bottom:6px;">
+        📸 Screenshot is screen par ALLOWED hai!
       </div>
       <div id="history-container"></div>
     </div>
   </div>
 </div>
 
-<!-- GAME TABLE (Screenshot BLOCKED here via AndroidBridge!) -->
+<!-- 2. EMPTY PERSONAL WAITING ROOM (NO BOTS!) -->
+<div id="waiting-room">
+  <div class="panel">
+    <h1>🏠 Room: <span id="wr-room-name">XYZ</span></h1>
+    <div class="sub">Starting: <b id="wr-coins">500</b> Coins • Pot: <b id="wr-pot">100</b> • Host: <span id="wr-host">—</span></div>
+
+    <div class="team-box">
+      <div class="team-col">
+        <h4>👥 Team A (<span id="wr-ta-cnt">0</span>/2)</h4>
+        <div id="wr-team-a"><div style="color:#aaa;text-align:center;">Khali</div></div>
+      </div>
+      <div class="team-col">
+        <h4>⚔️ Team B (<span id="wr-tb-cnt">0</span>/2)</h4>
+        <div id="wr-team-b"><div style="color:#aaa;text-align:center;">Khali</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px; font-size:12px; color:var(--gold); font-weight:700;">
+      Room Mein Maujood Players / Spectators
+    </div>
+    <div id="wr-players-list"></div>
+
+    <button type="button" class="btn green" id="wr-start-btn" style="display:none;">▶ Start Match (Host)</button>
+    <button type="button" class="btn danger" id="wr-leave-btn">Room Chhodein</button>
+  </div>
+</div>
+
+<!-- 3. GAME TABLE -->
 <div id="game">
   <div class="topbar">
     <span class="badge">Room: <span id="lbl-room">AI</span> | Pot: <span id="lbl-pot">100</span></span>
@@ -313,16 +363,38 @@
       <div class="ts-name" id="ts-name">Hukum</div>
     </div>
 
-    <div class="seat" id="seat-top"><div class="avatar">👩</div><div class="seat-name" id="nm-2">Priya (A)</div></div>
-    <div class="seat" id="seat-left"><div class="avatar">🧔</div><div class="seat-name" id="nm-3">Vikram (B)</div></div>
-    <div class="seat" id="seat-right"><div class="avatar">👧</div><div class="seat-name" id="nm-1">Neha (B)</div></div>
+    <div class="seat" id="seat-top">
+      <div class="avatar-wrap"><div class="avatar">👩</div><div class="spk-btn" data-seat="2">🔊</div></div>
+      <div class="seat-name" id="nm-2">Priya (A)</div>
+    </div>
+    <div class="seat" id="seat-left">
+      <div class="avatar-wrap"><div class="avatar">🧔</div><div class="spk-btn" data-seat="3">🔊</div></div>
+      <div class="seat-name" id="nm-3">Vikram (B)</div>
+    </div>
+    <div class="seat" id="seat-right">
+      <div class="avatar-wrap"><div class="avatar">👧</div><div class="spk-btn" data-seat="1">🔊</div></div>
+      <div class="seat-name" id="nm-1">Neha (B)</div>
+    </div>
     <div class="trick-zone" id="trick-zone"></div>
-    <div class="seat" id="seat-bottom"><div class="avatar" style="width:34px;height:34px;font-size:18px;">👨</div><div class="seat-name" id="lbl-my-name">Player 1 (A)</div></div>
+    <div class="seat" id="seat-bottom">
+      <div class="avatar" style="width:34px;height:34px;font-size:18px;">👨</div>
+      <div class="seat-name" id="lbl-my-name">Player 1 (A)</div>
+    </div>
   </div>
 
   <div class="hand-area">
     <div id="status-text">Pehle 5-5 patte bant rahe hain...</div>
     <div class="hand" id="my-hand"></div>
+  </div>
+</div>
+
+<!-- BGMI-STYLE SPEAKER VOLUME MODAL -->
+<div class="modal" id="vol-modal">
+  <div class="panel" style="text-align:center;">
+    <h3 style="margin:0 0 8px;color:var(--gold);">🔊 <span id="vol-name">Player</span> Volume</h3>
+    <input type="range" id="vol-slider" min="0" max="100" value="100" style="width:100%;" />
+    <div style="font-size:16px;font-weight:800;margin:8px 0;"><span id="vol-val">100</span>%</div>
+    <button type="button" class="btn" id="vol-save-btn">Save</button>
   </div>
 </div>
 
@@ -336,21 +408,21 @@
   </div>
 </div>
 
-<!-- RESULT / HISTORY MODAL (Screenshot ALLOWED!) -->
+<!-- RESULT MODAL -->
 <div class="modal" id="result-modal">
   <div class="panel" style="text-align:center;">
     <h2 id="res-title">Round Khatam!</h2>
     <p id="res-desc" style="font-size:13px; line-height:1.5;"></p>
     <div style="font-size:11px; color:#69f0ae; margin-bottom:6px;">📸 Screenshot is screen par ALLOWED hai!</div>
     <button type="button" class="btn" id="next-round-btn">Agla Round Khelein</button>
-    <button type="button" class="btn secondary" id="res-lobby-btn">History Dekhein / Lobby</button>
+    <button type="button" class="btn secondary" id="res-lobby-btn">History / Lobby</button>
   </div>
 </div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, set, push, onValue, update, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDQA1fwiDlxpw31cVPU5FD8QX9TXmHfyXM",
@@ -366,9 +438,10 @@
   try {
     const app = initializeApp(firebaseConfig);
     db = getDatabase(app);
-  } catch (e) { console.log("Firebase init fallback:", e); }
+  } catch (e) { console.log("Firebase error:", e); }
 
-  // Dynamic Screenshot Security Toggle (Android WebView Bridge)
+  const safe = (s) => (s || 'Player').replace(/[.#$\[\]\/]/g, '_');
+
   window.setSecureScreen = (secure) => {
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.setSecureScreen === 'function') {
@@ -377,11 +450,9 @@
     } catch (e) {}
   };
 
-  // Expose Firebase helpers for game logic
   window.fbSetPresence = (name) => {
     if (!db || !name) return;
-    const safeKey = name.replace(/[.#$\[\]]/g, '_');
-    const pRef = ref(db, `players/${safeKey}`);
+    const pRef = ref(db, `players/${safe(name)}`);
     set(pRef, { name, online: true, lastSeen: Date.now() });
     onDisconnect(pRef).update({ online: false, lastSeen: Date.now() });
   };
@@ -391,33 +462,73 @@
     onValue(ref(db, 'players'), (snap) => cb(snap.val() || {}));
   };
 
-  window.fbSendFriendReq = (fromName, toName) => {
+  window.fbSendInvite = (fromName, toName, roomName) => {
     if (!db) return;
-    const safeTo = toName.replace(/[.#$\[\]]/g, '_');
-    push(ref(db, `friendRequests/${safeTo}`), { from: fromName, ts: Date.now() });
+    push(ref(db, `invites/${safe(toName)}`), { from: fromName, room: roomName, ts: Date.now() });
   };
 
-  window.fbCreateRoom = (roomName, hostName, startCoins, pot) => {
+  window.fbWatchInvites = (myName, cb) => {
     if (!db) return;
-    const key = roomName.trim().toUpperCase();
-    set(ref(db, `rooms/${key}`), {
-      host: hostName, startCoins, pot, status: 'waiting',
-      players: { [hostName]: { name: hostName, seat: 0, online: true } },
+    onValue(ref(db, `invites/${safe(myName)}`), (snap) => cb(snap.val() || {}));
+  };
+
+  window.fbClearInvite = (myName, key) => {
+    if (!db) return;
+    remove(ref(db, `invites/${safe(myName)}/${key}`));
+  };
+
+  window.fbCreateRoom = (roomName, hostName, sCoins, potVal) => {
+    if (!db) return;
+    const rKey = roomName.trim().toUpperCase();
+    set(ref(db, `rooms/${rKey}`), {
+      roomName: rKey, host: hostName, startCoins: sCoins, pot: potVal, status: 'waiting',
+      players: { [safe(hostName)]: { name: hostName, team: 'A', role: 'player', online: true } },
       createdAt: Date.now()
     });
   };
 
-  window.fbJoinRoom = (roomName, playerName, cb) => {
+  window.fbJoinRoom = (roomName, pName, cb) => {
     if (!db) { cb(null); return; }
-    const key = roomName.trim().toUpperCase();
-    const rRef = ref(db, `rooms/${key}`);
-    onValue(rRef, (snap) => {
+    const rKey = roomName.trim().toUpperCase();
+    onValue(ref(db, `rooms/${rKey}`), (snap) => {
       const val = snap.val();
-      if (val) {
-        update(ref(db, `rooms/${key}/players/${playerName}`), { name: playerName, online: true });
-      }
+      if (!val) { cb(null); return; }
+      const pCount = val.players ? Object.keys(val.players).length : 0;
+      const role = pCount < 4 ? 'player' : 'spectator';
+      const team = role === 'player' ? (pCount % 2 === 0 ? 'A' : 'B') : 'S';
+      update(ref(db, `rooms/${rKey}/players/${safe(pName)}`), { name: pName, team, role, online: true });
       cb(val);
     }, { onlyOnce: true });
+  };
+
+  window.fbWatchRoom = (roomName, cb) => {
+    if (!db) return;
+    const rKey = roomName.trim().toUpperCase();
+    onValue(ref(db, `rooms/${rKey}`), (snap) => cb(snap.val()));
+  };
+
+  window.fbSetTeam = (roomName, pName, team) => {
+    if (!db) return;
+    const rKey = roomName.trim().toUpperCase();
+    update(ref(db, `rooms/${rKey}/players/${safe(pName)}`), { team, role: 'player' });
+  };
+
+  window.fbLeaveRoom = (roomName, pName) => {
+    if (!db) return;
+    const rKey = roomName.trim().toUpperCase();
+    remove(ref(db, `rooms/${rKey}/players/${safe(pName)}`));
+  };
+
+  window.fbSendTeamUpReq = (roomName, fromName, toName) => {
+    if (!db) return;
+    const rKey = roomName.trim().toUpperCase();
+    push(ref(db, `rooms/${rKey}/teamReqs/${safe(toName)}`), { from: fromName, ts: Date.now() });
+  };
+
+  window.fbStartRoomMatch = (roomName) => {
+    if (!db) return;
+    const rKey = roomName.trim().toUpperCase();
+    update(ref(db, `rooms/${rKey}`), { status: 'playing' });
   };
 
   window.fbSaveHistory = (entry) => {
@@ -433,12 +544,11 @@ const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
 const SEAT_IDS = ['seat-bottom', 'seat-right', 'seat-top', 'seat-left'];
 const NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
+const SEAT_VOL = [100, 100, 100, 100];
+let activeVolSeat = 1;
 
 let playerName = localStorage.getItem('dp_name') || 'Player 1';
-let coins = 500;
-let startCoins = 500;
-let pot = 100;
-let currentRoom = 'AI-BOT';
+let coins = 500, startCoins = 500, pot = 100, currentRoom = 'AI-BOT';
 let deck = [], hands = [[],[],[],[]], trump = null, remainingDealt = false;
 let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = null;
 let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
@@ -461,8 +571,7 @@ function renderHistory() {
   }
   let html = `<table class="history-table"><tr><th>Room</th><th>Result</th><th>Coins</th></tr>`;
   matchHistory.slice().reverse().slice(0, 15).forEach(h => {
-    const cls = h.delta >= 0 ? 'profit' : 'loss';
-    html += `<tr><td>${h.room}<br><span style="font-size:10px;color:#bbb;">${h.date}</span></td><td>${h.title}</td><td class="${cls}">${h.delta>=0?'+':''}${h.delta}</td></tr>`;
+    html += `<tr><td>${h.room}<br><span style="font-size:10px;color:#bbb;">${h.date}</span></td><td>${h.title}</td><td class="${h.delta>=0?'profit':'loss'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`;
   });
   html += `</table>`;
   c.innerHTML = html;
@@ -471,34 +580,74 @@ function renderHistory() {
 function renderFriends() {
   const fl = document.getElementById('friends-list');
   if (!friends.length) fl.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi friend nahi hai.</span></div>';
-  else fl.innerHTML = friends.map(f => `<div class="list-item"><span><span class="dot on"></span>${f}</span><button class="small-btn" onclick="alert('Invite sent to ${f}!')">Invite</button></div>`).join('');
+  else fl.innerHTML = friends.map(f => `<div class="list-item"><span><span class="dot on"></span>${f}</span><button class="small-btn green" onclick="if(window.fbSendInvite) window.fbSendInvite(playerName,'${f}',currentRoom); alert('Invite bhej diya: ${f}');">Invite</button></div>`).join('');
 }
 
 function goLobby() {
   if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
   document.getElementById('game').style.display = 'none';
+  document.getElementById('waiting-room').style.display = 'none';
   document.getElementById('result-modal').style.display = 'none';
   document.getElementById('lobby').style.display = 'flex';
-  if (window.setSecureScreen) window.setSecureScreen(false); // ALLOW screenshot in Lobby & History
-  renderHistory();
-  renderFriends();
+  if (window.setSecureScreen) window.setSecureScreen(false);
+  renderHistory(); renderFriends();
+}
+
+function openWaitingRoom(roomName, sCoins, pVal) {
+  currentRoom = roomName.toUpperCase();
+  startCoins = sCoins; coins = sCoins; pot = pVal;
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('waiting-room').style.display = 'flex';
+  document.getElementById('wr-room-name').textContent = currentRoom;
+  document.getElementById('wr-coins').textContent = sCoins;
+  document.getElementById('wr-pot').textContent = pVal;
+
+  if (window.fbWatchRoom) {
+    window.fbWatchRoom(currentRoom, (room) => {
+      if (!room) return;
+      document.getElementById('wr-host').textContent = room.host || '—';
+      const isHost = room.host === playerName;
+      document.getElementById('wr-start-btn').style.display = isHost ? 'block' : 'none';
+
+      const players = Object.values(room.players || {});
+      const teamA = players.filter(p => p.team === 'A');
+      const teamB = players.filter(p => p.team === 'B');
+      document.getElementById('wr-ta-cnt').textContent = teamA.length;
+      document.getElementById('wr-tb-cnt').textContent = teamB.length;
+      document.getElementById('wr-team-a').innerHTML = teamA.length ? teamA.map(p => `<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
+      document.getElementById('wr-team-b').innerHTML = teamB.length ? teamB.map(p => `<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
+
+      document.getElementById('wr-players-list').innerHTML = players.map(p => {
+        const isMe = p.name === playerName;
+        const badge = p.role === 'spectator' ? '👀 Spectator' : `Team ${p.team}`;
+        const actions = isMe
+          ? `<button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">Join A</button>
+             <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">Join B</button>`
+          : `<button class="small-btn" onclick="window.fbSendTeamUpReq('${currentRoom}','${playerName}','${p.name}'); alert('Team Up request sent to ${p.name}!');">Team Up</button>
+             ${p.role==='spectator'?`<button class="small-btn green" onclick="alert('Join Hand request sent to ${p.name}!')">Share Hand</button>`:''}`;
+        return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> <span style="color:#bbb;">(${badge})</span></span><span style="display:flex;gap:4px;">${actions}</span></div>`;
+      }).join('');
+
+      if (room.status === 'playing') {
+        enterGame(currentRoom, room.startCoins || 500, room.pot || 100);
+      }
+    });
+  }
 }
 
 function enterGame(roomLabel, sCoins, pVal) {
-  playerName = document.getElementById('player-name').value.trim() || 'Player 1';
+  playerName = document.getElementById('player-name').value.trim() || playerName;
   localStorage.setItem('dp_name', playerName);
   NAMES[0] = playerName;
   document.getElementById('lbl-my-name').textContent = `${playerName} (A)`;
-  currentRoom = roomLabel;
-  startCoins = sCoins;
-  coins = sCoins;
-  pot = pVal;
+  currentRoom = roomLabel; startCoins = sCoins; coins = sCoins; pot = pVal;
   document.getElementById('lbl-room').textContent = currentRoom;
   document.getElementById('lbl-pot').textContent = pot;
   document.getElementById('lobby').style.display = 'none';
+  document.getElementById('waiting-room').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
-  if (window.setSecureScreen) window.setSecureScreen(true); // BLOCK screenshot during active gameplay!
-  if (window.fbSetPresence) window.fbSetPresence(playerName);
+  if (window.setSecureScreen) window.setSecureScreen(true);
   nextRound();
 }
 
@@ -576,8 +725,7 @@ function renderHand() {
   const hasLead = leadSuit && hands[0].some(c => c.s === leadSuit);
   hands[0].forEach((c, idx) => {
     const div = document.createElement('div');
-    const isRed = (c.s === '♥' || c.s === '♦');
-    div.className = `card ${isRed?'red':''} ${c.r==='10'?'ten':''} ${(turn===0&&hasLead&&c.s!==leadSuit)?'locked':''}`;
+    div.className = `card ${(c.s==='♥'||c.s==='♦')?'red':''} ${c.r==='10'?'ten':''} ${(turn===0&&hasLead&&c.s!==leadSuit)?'locked':''}`;
     div.innerHTML = `<div>${c.r}</div><div class="center">${c.s}</div><div class="bot">${c.s}</div>`;
     div.addEventListener('click', () => playCard(0, idx));
     el.appendChild(div);
@@ -699,7 +847,7 @@ function resolveTrick() {
 }
 
 function finishRound() {
-  if (window.setSecureScreen) window.setSecureScreen(false); // ALLOW screenshot on Result!
+  if (window.setSecureScreen) window.setSecureScreen(false);
   const dehlaVal = pot / 4, myD = dehleSuits[0].length, oppD = dehleSuits[1].length;
   let title = '', desc = '', delta = 0;
   if (myD === 4) { delta = pot / 2; title = 'KOT! Team A Jeeti'; }
@@ -748,13 +896,46 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('player-name').value = playerName;
   renderHistory(); renderFriends();
 
+  setTimeout(() => {
+    if (window.fbSetPresence) window.fbSetPresence(playerName);
+    if (window.fbWatchOnline) {
+      window.fbWatchOnline((players) => {
+        const list = Object.values(players).filter(p => p && p.online);
+        document.getElementById('online-count').textContent = list.length;
+        const wl = document.getElementById('worldwide-list');
+        if (!list.length) {
+          wl.innerHTML = '<div class="list-item"><span style="color:#bbb;">Koi aur online nahi hai.</span></div>';
+        } else {
+          wl.innerHTML = list.map(p => {
+            const isMe = p.name === playerName;
+            return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> ${isMe?'(You)':''}</span>${isMe?'':`<button class="small-btn green" onclick="if(window.fbSendInvite) window.fbSendInvite('${playerName}','${p.name}','${currentRoom}'); alert('Invite sent to ${p.name}!');">Invite</button>`}</div>`;
+          }).join('');
+        }
+      });
+    }
+    if (window.fbWatchInvites) {
+      window.fbWatchInvites(playerName, (invs) => {
+        Object.entries(invs).forEach(([k, v]) => {
+          if (confirm(`${v.from} ne aapko Room "${v.room}" mein invite kiya hai! Join karein?`)) {
+            window.fbClearInvite(playerName, k);
+            window.fbJoinRoom(v.room, playerName, (room) => {
+              if (room) openWaitingRoom(v.room, room.startCoins || 500, room.pot || 100);
+            });
+          } else {
+            window.fbClearInvite(playerName, k);
+          }
+        });
+      });
+    }
+  }, 800);
+
   // Tab switching
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const target = tab.getAttribute('data-tab');
-      ['tab-play','tab-friends','tab-history'].forEach(id => {
+      ['tab-play','tab-online','tab-friends','tab-history'].forEach(id => {
         document.getElementById(id).style.display = id === target ? 'block' : 'none';
       });
       if (target === 'tab-history') renderHistory();
@@ -772,25 +953,57 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('box-create').style.display = 'none';
   });
   document.getElementById('btn-create-room').addEventListener('click', () => {
+    playerName = document.getElementById('player-name').value.trim() || 'Player 1';
+    localStorage.setItem('dp_name', playerName);
     const rName = document.getElementById('create-room-name').value.trim() || 'XYZ';
     const sCoins = parseInt(document.getElementById('create-start-coins').value, 10);
     const pVal = parseInt(document.getElementById('create-pot').value, 10);
-    const pName = document.getElementById('player-name').value.trim() || 'Player 1';
-    if (window.fbCreateRoom) window.fbCreateRoom(rName, pName, sCoins, pVal);
-    enterGame(rName.toUpperCase(), sCoins, pVal);
+    if (window.fbCreateRoom) window.fbCreateRoom(rName, playerName, sCoins, pVal);
+    openWaitingRoom(rName, sCoins, pVal);
   });
   document.getElementById('btn-join-room').addEventListener('click', () => {
+    playerName = document.getElementById('player-name').value.trim() || 'Player 1';
+    localStorage.setItem('dp_name', playerName);
     const rName = document.getElementById('join-room-name').value.trim();
     if (!rName) { alert('Room name likhein!'); return; }
-    const pName = document.getElementById('player-name').value.trim() || 'Player 1';
     if (window.fbJoinRoom) {
-      window.fbJoinRoom(rName, pName, (room) => {
-        if (room) enterGame(rName.toUpperCase(), room.startCoins || 500, room.pot || 100);
+      window.fbJoinRoom(rName, playerName, (room) => {
+        if (room) openWaitingRoom(rName, room.startCoins || 500, room.pot || 100);
         else alert('Yeh room nahi mila! Host se room name check karein.');
       });
-    } else {
-      enterGame(rName.toUpperCase(), 500, 100);
     }
+  });
+
+  // Waiting Room Buttons
+  document.getElementById('wr-start-btn').addEventListener('click', () => {
+    if (window.fbStartRoomMatch) window.fbStartRoomMatch(currentRoom);
+    enterGame(currentRoom, startCoins, pot);
+  });
+  document.getElementById('wr-leave-btn').addEventListener('click', () => {
+    if (window.fbLeaveRoom) window.fbLeaveRoom(currentRoom, playerName);
+    goLobby();
+  });
+
+  // BGMI-style per-player speaker volume
+  document.querySelectorAll('.spk-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activeVolSeat = parseInt(btn.getAttribute('data-seat'), 10);
+      document.getElementById('vol-name').textContent = NAMES[activeVolSeat];
+      document.getElementById('vol-slider').value = SEAT_VOL[activeVolSeat];
+      document.getElementById('vol-val').textContent = SEAT_VOL[activeVolSeat];
+      document.getElementById('vol-modal').style.display = 'flex';
+    });
+  });
+  document.getElementById('vol-slider').addEventListener('input', (e) => {
+    document.getElementById('vol-val').textContent = e.target.value;
+  });
+  document.getElementById('vol-save-btn').addEventListener('click', () => {
+    const v = parseInt(document.getElementById('vol-slider').value, 10);
+    SEAT_VOL[activeVolSeat] = v;
+    const btn = document.querySelector(`.spk-btn[data-seat="${activeVolSeat}"]`);
+    if (btn) { btn.textContent = v === 0 ? '🔇' : '🔊'; btn.classList.toggle('muted', v === 0); }
+    document.getElementById('vol-modal').style.display = 'none';
   });
 
   // Friend request
@@ -798,10 +1011,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const to = document.getElementById('friend-search-name').value.trim();
     if (!to) return;
     if (!friends.includes(to)) { friends.push(to); localStorage.setItem('dp_friends', JSON.stringify(friends)); }
-    if (window.fbSendFriendReq) window.fbSendFriendReq(playerName, to);
     document.getElementById('friend-search-name').value = '';
     renderFriends();
-    alert(`Friend request bhej di gayi: ${to}`);
+    alert(`Friend add ho gaya: ${to}`);
   });
 
   // In-game buttons
@@ -810,21 +1022,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('next-round-btn').addEventListener('click', nextRound);
   document.getElementById('res-lobby-btn').addEventListener('click', goLobby);
   document.getElementById('leave-btn').addEventListener('click', goLobby);
-
-  // Mic toggle
-  document.getElementById('voice-btn').addEventListener('click', async () => {
-    const btn = document.getElementById('voice-btn');
-    if (!micOn) {
-      try {
-        if (!audioStream && navigator.mediaDevices) audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (audioStream) audioStream.getAudioTracks().forEach(t => { t.enabled = true; });
-        micOn = true; btn.textContent = '🎙️ ON'; btn.classList.remove('muted');
-      } catch (e) { showAlert('Mic permission allow karein.'); }
-    } else {
-      if (audioStream) audioStream.getAudioTracks().forEach(t => { t.enabled = false; });
-      micOn = false; btn.textContent = '🔇 Off'; btn.classList.add('muted');
-    }
-  });
 });
 </script>
 </body>
