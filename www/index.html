@@ -136,12 +136,12 @@
   #dc-a-top { top: 8px; left: 8px; }
   #dc-b-bottom { bottom: 8px; right: 8px; }
 
-  /* Pending Dehla Indicator */
+  /* Pending Dehla Pile Indicator */
   #pending-box {
     display: none; position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%);
-    background: rgba(229,57,53,0.92); border: 1px solid #fff; color: #fff;
-    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; z-index: 25;
-    white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    background: rgba(183,28,28,0.95); border: 1.5px solid var(--gold); color: #fff;
+    padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; z-index: 25;
+    white-space: nowrap; box-shadow: 0 3px 12px rgba(0,0,0,0.5); text-align: center;
   }
 
   /* Side Trump Display Badge */
@@ -156,14 +156,18 @@
   #trump-side-box .ts-name { font-size: 9px; font-weight: 700; color: #fff; }
 
   .trick-zone {
-    width: 192px; height: 152px;
+    width: 196px; height: 156px;
     border: 2px solid rgba(245,197,66,0.35);
     background: rgba(0,0,0,0.18);
     border-radius: 999px; position: relative;
     display: flex; align-items: center; justify-content: center;
     box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
   }
-  .trick-card { position: absolute; animation: throwIn 0.28s ease-out; }
+  .trick-card { position: absolute; z-index: 4; animation: throwIn 0.28s ease-out; }
+  .pile-card {
+    position: absolute; z-index: 1; opacity: 0.42; transform: scale(0.84);
+    pointer-events: none;
+  }
   .tc-0 { bottom: 8px; }
   .tc-1 { right: 14px; }
   .tc-2 { top: 8px; }
@@ -226,7 +230,7 @@
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub">4-Player Friends Edition • Next-Sar Dehla Rule</div>
+    <div class="sub">4-Player Friends Edition • Same-Player Dehla Rule</div>
 
     <label>Aapka Naam</label>
     <input id="player-name" type="text" placeholder="Apna naam likhein..." maxlength="15" value="Player 1" />
@@ -243,8 +247,8 @@
 
     <div class="info-box">
       🃏 <b>5-5 Cut Trump:</b> Jab tak Trump na bane, baaki patte nahi bantenge.<br>
-      ⏳ <b>Next-Sar Rule:</b> Jis sar mein Dehla aaye, uske baad <b>agli sar</b> bhi uthane par hi Dehla milega!<br>
-      🕒 <b>5s Hold & Recap:</b> Chaal khatam hone par patte 5 second dikhenge + <b>Last Chaal</b> button se recap dekhein.
+      🔥 <b>Same-Player Rule:</b> Dehla jis sar mein gire, jab tak <b>wahi SAME player</b> lagatar agli sar na jeete, tab tak saare patte aur Dehle table par rahenge!<br>
+      🕒 <b>5s Hold & Recap:</b> Har chaal ke baad 5s hold + <b>Last Chaal</b> button.
     </div>
 
     <button type="button" class="btn" id="start-btn">Game Shuru Karein</button>
@@ -280,7 +284,7 @@
       <div class="dc-list" id="dl-b-bottom"><span style="font-size:9px;color:#aaa;">—</span></div>
     </div>
 
-    <div id="pending-box">⏳ Pending Dehla: <span id="pending-list"></span></div>
+    <div id="pending-box"></div>
 
     <div id="trump-side-box">
       <div class="ts-label">TRUMP</div>
@@ -348,12 +352,17 @@ let hands = [[],[],[],[]];
 let trump = null;
 let remainingDealt = false;
 let trick = [];
-let lastTrick = null; // Stores only the SINGLE last trick for recap
+let lastTrick = null;
 let lastTrickWinner = null;
 let turn = 0;
 let leadSuit = null;
-let dehleSuits = [[], []];
-let pendingDehlaSuits = [];
+
+// SAME-PLAYER Consecutive Win Dehla State
+let dehleSuits = [[], []];       // Confirmed dehle per team
+let pendingDehlaSuits = [];      // Dehle currently sitting on the table
+let tablePileCards = [];         // All cards from tricks waiting to be cleared
+let pendingOwnerPlayer = null;   // Specific player (0, 1, 2, or 3) who must win the next trick!
+
 let haath = [0, 0];
 let micOn = true;
 let audioStream = null;
@@ -364,7 +373,7 @@ function showAlert(msg) {
   if (!b) return;
   b.textContent = msg;
   b.style.display = 'block';
-  setTimeout(() => { b.style.display = 'none'; }, 3500);
+  setTimeout(() => { b.style.display = 'none'; }, 3800);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -450,8 +459,8 @@ function renderDehlaCorners() {
   document.getElementById('dl-b-bottom').innerHTML = fmt(dehleSuits[1]);
 
   const pBox = document.getElementById('pending-box');
-  if (pendingDehlaSuits.length > 0) {
-    document.getElementById('pending-list').textContent = pendingDehlaSuits.map(s => `10${s}`).join(' ');
+  if (pendingDehlaSuits.length > 0 && pendingOwnerPlayer !== null) {
+    pBox.innerHTML = `🔥 Table Pile: ${pendingDehlaSuits.map(s => `10${s}`).join(' ')} (${tablePileCards.length} patte)<br><span style="font-size:9px;font-weight:600;">${NAMES[pendingOwnerPlayer]} ko agli sar jeetni hogi!</span>`;
     pBox.style.display = 'block';
   } else {
     pBox.style.display = 'none';
@@ -494,6 +503,8 @@ function nextRound() {
   leadSuit = null;
   dehleSuits = [[], []];
   pendingDehlaSuits = [];
+  tablePileCards = [];
+  pendingOwnerPlayer = null;
   haath = [0, 0];
   turn = 0;
 
@@ -502,7 +513,7 @@ function nextRound() {
     sortHand(p);
   }
   updateTrumpDisplay();
-  document.getElementById('trick-zone').innerHTML = '';
+  renderTrick();
   updateScoreUI();
   highlightTurn();
   renderHand();
@@ -561,16 +572,15 @@ function playCard(player, idx) {
   if (player === 0) renderHand();
 
   if (trick.length === 4) {
-    // Hold all 4 cards on the table for 5 full seconds with a countdown
     let winPreview = trick[0];
     for (const t of trick) if (cardPower(t.card) > cardPower(winPreview.card)) winPreview = t;
 
     let secs = 5;
-    document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte uth rahe hain: ${secs}s`;
+    document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte: ${secs}s`;
     holdTimer = setInterval(() => {
       secs--;
       if (secs > 0) {
-        document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte uth rahe hain: ${secs}s`;
+        document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte: ${secs}s`;
       } else {
         clearInterval(holdTimer);
         holdTimer = null;
@@ -601,6 +611,21 @@ function aiPlay() {
 function renderTrick() {
   const zone = document.getElementById('trick-zone');
   zone.innerHTML = '';
+
+  if (tablePileCards.length > 0) {
+    const showCount = Math.min(tablePileCards.length, 6);
+    for (let i = 0; i < showCount; i++) {
+      const pc = tablePileCards[tablePileCards.length - showCount + i];
+      const isRed = (pc.s === '♥' || pc.s === '♦');
+      const div = document.createElement('div');
+      div.className = `card pile-card ${isRed ? 'red' : ''} ${pc.r === '10' ? 'ten' : ''}`;
+      const rot = (i - 2.5) * 6;
+      div.style.transform = `rotate(${rot}deg) scale(0.82)`;
+      div.innerHTML = `<div>${pc.r}</div><div class="center">${pc.s}</div><div class="bot">${pc.s}</div>`;
+      zone.appendChild(div);
+    }
+  }
+
   trick.forEach(t => {
     const isRed = (t.card.s === '♥' || t.card.s === '♦');
     const div = document.createElement('div');
@@ -619,31 +644,47 @@ function cardPower(c) {
 function resolveTrick() {
   let win = trick[0];
   for (const t of trick) if (cardPower(t.card) > cardPower(win.card)) win = t;
-  const winTeam = (win.player === 0 || win.player === 2) ? 0 : 1;
+  const winPlayer = win.player;
+  const winTeam = (winPlayer === 0 || winPlayer === 2) ? 0 : 1;
   haath[winTeam]++;
 
-  // Save ONLY this last trick for the "Last Chaal" recap button
   lastTrick = trick.map(t => ({ player: t.player, card: { ...t.card } }));
-  lastTrickWinner = win.player;
+  lastTrickWinner = winPlayer;
   document.getElementById('recap-btn').disabled = false;
 
-  // 1) Award previously PENDING dehle to winner of THIS sar
-  let claimedMsg = '';
-  if (pendingDehlaSuits.length > 0) {
-    dehleSuits[winTeam].push(...pendingDehlaSuits);
-    claimedMsg = `${winTeam === 0 ? 'Team A' : 'Team B'} ne ${pendingDehlaSuits.map(s=>`10${s}`).join(' ')} jeet liya!`;
-    pendingDehlaSuits = [];
-  }
-
-  // 2) New dehla in THIS sar goes to PENDING (next sar rule)
   const tensInTrick = trick.filter(t => t.card.r === '10').map(t => t.card.s);
+  let statusMsg = '';
+  let alertMsg = '';
+
+  // EXACT SAME-PLAYER CONSECUTIVE WIN DEHLA RULE:
   if (tensInTrick.length > 0) {
+    // New dehla dropped -> pile stays on table, this specific player must win next trick
     pendingDehlaSuits.push(...tensInTrick);
+    tablePileCards.push(...trick.map(t => t.card));
+    pendingOwnerPlayer = winPlayer;
+    statusMsg = `🔥 ${pendingDehlaSuits.map(s=>`10${s}`).join(' ')} table par! ${NAMES[winPlayer]} ko agli sar jeetni hogi.`;
+  } else if (pendingDehlaSuits.length > 0) {
+    tablePileCards.push(...trick.map(t => t.card));
+    if (winPlayer === pendingOwnerPlayer) {
+      // EXACT SAME player won 2 consecutive tricks -> award all pending dehle to their team!
+      dehleSuits[winTeam].push(...pendingDehlaSuits);
+      alertMsg = `🎉 ${NAMES[winPlayer]} ne lagatar 2 sar jeeti! ${pendingDehlaSuits.map(s=>`10${s}`).join(' ')} ${winTeam===0?'Team A':'Team B'} ko mila.`;
+      pendingDehlaSuits = [];
+      tablePileCards = [];
+      pendingOwnerPlayer = null;
+      statusMsg = `${NAMES[winPlayer]} ne Dehla utha liya!`;
+    } else {
+      // Different player (even teammate!) won -> pile stays on table, streak shifts to new player
+      pendingOwnerPlayer = winPlayer;
+      alertMsg = `🛑 ${NAMES[winPlayer]} ne sar kaat li! Ab ${NAMES[winPlayer]} ko agli sar jeetni hogi.`;
+      statusMsg = `🔥 Table par Dehla baki hai! ${NAMES[winPlayer]} ko ek aur sar jeetni hogi.`;
+    }
+  } else {
+    statusMsg = winPlayer === 0 ? 'Aap haath jeete! Agli chaal chalen.' : `${NAMES[winPlayer]} haath jeete!`;
   }
 
   trick = [];
   leadSuit = null;
-  renderTrick();
 
   if (!remainingDealt && trump) {
     dealRemainingCards(`Trump ${SUIT_NAMES[trump]} ${trump} ban gayi! Baaki 8-8 patte baant diye gaye.`);
@@ -651,28 +692,27 @@ function resolveTrick() {
     dealRemainingCards('5 patto mein Trump nahi bani! Ab saare baaki 8-8 patte baant diye gaye.');
   }
 
+  // Last (13th) trick: if any pile is still pending, winner of last trick takes it
   if (hands[0].length === 0 && remainingDealt && pendingDehlaSuits.length > 0) {
     dehleSuits[winTeam].push(...pendingDehlaSuits);
     pendingDehlaSuits = [];
+    tablePileCards = [];
+    pendingOwnerPlayer = null;
   }
 
+  renderTrick();
   updateScoreUI();
 
   if (hands[0].length === 0 && remainingDealt) { finishRound(); return; }
 
-  turn = win.player;
+  turn = winPlayer;
   highlightTurn();
-  if (claimedMsg) showAlert(claimedMsg);
+  if (alertMsg) showAlert(alertMsg);
+  document.getElementById('status-text').textContent = statusMsg;
 
   if (turn === 0) {
     renderHand();
-    document.getElementById('status-text').textContent = tensInTrick.length
-      ? `⏳ Sar aapki! Dehla ke liye NEXT sar bhi jeetni hogi.`
-      : 'Aap haath jeete! Agli chaal chalen.';
   } else {
-    document.getElementById('status-text').textContent = tensInTrick.length
-      ? `⏳ ${NAMES[turn]} ki sar! Agli sar jeetne par Dehla milega.`
-      : `${NAMES[turn]} haath jeete!`;
     setTimeout(aiPlay, 650);
   }
 }
