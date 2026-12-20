@@ -11,8 +11,8 @@
     --gold: #f5c542;
     --danger: #e53935;
     --dark: #0a2416;
-    --card-w: 58px;
-    --card-h: 84px;
+    --card-w: 56px;
+    --card-h: 80px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -30,12 +30,12 @@
     justify-content: center; padding: 20px; background: radial-gradient(circle, #1a6b41, #0b2919);
   }
   .panel {
-    background: rgba(0,0,0,0.45); border: 1px solid rgba(245,197,66,0.4);
+    background: rgba(0,0,0,0.48); border: 1px solid rgba(245,197,66,0.45);
     border-radius: 16px; padding: 22px; width: 100%; max-width: 380px;
     box-shadow: 0 12px 30px rgba(0,0,0,0.5);
   }
   h1 { margin: 0 0 6px; color: var(--gold); text-align: center; font-size: 26px; }
-  .sub { text-align: center; font-size: 13px; color: #b8e0c9; margin-bottom: 18px; }
+  .sub { text-align: center; font-size: 13px; color: #b8e0c9; margin-bottom: 16px; }
   label { display: block; font-size: 13px; margin: 10px 0 4px; color: #dcefe4; }
   input, select {
     width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2e7d52;
@@ -46,71 +46,116 @@
     background: linear-gradient(135deg, #f5c542, #d49b1a); color: #1b1300;
     font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation;
   }
-  .btn:active { transform: scale(0.98); opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
   .info-box {
     margin-top: 12px; font-size: 12px; background: rgba(255,255,255,0.08);
     padding: 10px; border-radius: 8px; line-height: 1.5; color: #e6f5ec;
   }
-  #game { display: none; flex: 1; flex-direction: column; background: radial-gradient(circle, var(--felt), var(--bg)); position: relative; }
+
+  /* Game Table */
+  #game {
+    display: none; flex: 1; flex-direction: column;
+    background: radial-gradient(circle at center, #1b7043 0%, #0d3620 75%, #061c10 100%);
+    position: relative;
+  }
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 12px; background: rgba(0,0,0,0.45); font-size: 12px;
+    padding: 8px 10px; background: rgba(0,0,0,0.5); font-size: 11px; gap: 6px;
   }
-  .badge { background: rgba(245,197,66,0.2); border: 1px solid var(--gold); color: var(--gold); padding: 4px 8px; border-radius: 99px; font-weight: 700; }
+  .badge {
+    background: rgba(245,197,66,0.2); border: 1px solid var(--gold);
+    color: var(--gold); padding: 4px 8px; border-radius: 99px; font-weight: 700; white-space: nowrap;
+  }
   .voice-btn {
     background: #1b5e20; border: 1px solid #66bb6a; color: #fff;
-    padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
   .voice-btn.muted { background: #b71c1c; border-color: #ef5350; }
   .score-strip {
     display: flex; justify-content: space-around; padding: 6px 8px;
-    background: rgba(0,0,0,0.25); font-size: 12px;
+    background: rgba(0,0,0,0.3); font-size: 12px;
   }
-  .table-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; }
-  .player-tag {
-    position: absolute; background: rgba(0,0,0,0.55); padding: 5px 10px;
-    border-radius: 10px; font-size: 11px; text-align: center; border: 1px solid rgba(255,255,255,0.2);
+
+  /* Table Area with 4 Seated Players */
+  .table-area {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    padding: 8px;
   }
-  #p-top { top: 10px; left: 50%; transform: translateX(-50%); }
-  #p-left { left: 8px; top: 45%; transform: translateY(-50%); }
-  #p-right { right: 8px; top: 45%; transform: translateY(-50%); }
+  .seat {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    z-index: 10; transition: transform 0.2s;
+  }
+  .avatar {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: radial-gradient(circle, #2e7d52, #0b2919);
+    border: 3px solid rgba(255,255,255,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .seat.active .avatar {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(245,197,66,0.9);
+    transform: scale(1.08);
+  }
+  .seat-name {
+    margin-top: 3px; background: rgba(0,0,0,0.65); padding: 2px 8px;
+    border-radius: 8px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  #seat-top { top: 8px; left: 50%; transform: translateX(-50%); }
+  #seat-left { left: 6px; top: 46%; transform: translateY(-50%); }
+  #seat-right { right: 6px; top: 46%; transform: translateY(-50%); }
+  #seat-bottom { bottom: 6px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 8px; }
+
   .trick-zone {
-    width: 210px; height: 150px; border: 2px dashed rgba(255,255,255,0.25);
-    border-radius: 18px; position: relative; display: flex; align-items: center; justify-content: center;
+    width: 196px; height: 156px;
+    border: 2px solid rgba(245,197,66,0.35);
+    background: rgba(0,0,0,0.18);
+    border-radius: 999px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
   }
-  .trick-card { position: absolute; }
-  .tc-0 { bottom: 6px; }
+  .trick-card { position: absolute; animation: throwIn 0.28s ease-out; }
+  .tc-0 { bottom: 8px; }
   .tc-1 { right: 14px; }
-  .tc-2 { top: 6px; }
+  .tc-2 { top: 8px; }
   .tc-3 { left: 14px; }
-  .hand-area {
-    background: rgba(0,0,0,0.35); padding: 10px 6px 14px;
-    display: flex; flex-direction: column; align-items: center;
+  @keyframes throwIn {
+    0% { transform: scale(0.45); opacity: 0.2; }
+    100% { transform: scale(1); opacity: 1; }
   }
-  #status-text { font-size: 13px; color: var(--gold); margin-bottom: 8px; font-weight: 600; text-align: center; }
+
+  /* Hand Area */
+  .hand-area {
+    background: rgba(0,0,0,0.42); padding: 8px 6px 12px;
+    display: flex; flex-direction: column; align-items: center;
+    border-top: 1px solid rgba(245,197,66,0.25);
+  }
+  #status-text {
+    font-size: 12px; color: var(--gold); margin-bottom: 6px;
+    font-weight: 700; text-align: center; min-height: 16px;
+  }
   .hand {
     display: flex; justify-content: flex-start; flex-wrap: nowrap;
-    overflow-x: auto; width: 100%; padding: 4px 8px; gap: 6px;
+    overflow-x: auto; width: 100%; padding: 6px 8px; gap: 5px;
   }
   .card {
     width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
     background: #fff; color: #111; border-radius: 8px; padding: 4px;
     display: flex; flex-direction: column; justify-content: space-between;
-    font-weight: 800; font-size: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-    cursor: pointer; touch-action: manipulation;
+    font-weight: 800; font-size: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    cursor: pointer; touch-action: manipulation; transition: transform 0.12s;
   }
+  .card:active { transform: translateY(-10px); }
   .card.red { color: #d32f2f; }
   .card.ten { border: 2px solid var(--gold); background: #fffbe6; }
-  .card .center { text-align: center; font-size: 24px; line-height: 1; }
-  .card .bot { text-align: right; font-size: 12px; }
+  .card.locked { opacity: 0.48; }
+  .card .center { text-align: center; font-size: 22px; line-height: 1; }
+  .card .bot { text-align: right; font-size: 11px; }
+
   .modal {
     position: fixed; inset: 0; background: rgba(0,0,0,0.85);
     display: none; align-items: center; justify-content: center; z-index: 500; padding: 20px;
-  }
-  .suit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .suit-btn {
-    padding: 16px; font-size: 22px; border-radius: 12px; border: 1px solid var(--gold);
-    background: #0d331f; color: #fff; font-weight: 800; cursor: pointer; touch-action: manipulation;
   }
 </style>
 </head>
@@ -121,13 +166,13 @@
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub">4-Player Friends Edition • 5-Card Trump</div>
+    <div class="sub">4-Player Friends Edition • 5-5 Cut Trump</div>
 
     <label>Aapka Naam</label>
     <input id="player-name" type="text" placeholder="Apna naam likhein..." maxlength="15" value="Player 1" />
 
     <label>Room Code (Doston ko yahi code bhejein)</label>
-    <input id="room-code" type="text" placeholder="e.g. DP-1234" value="DP-108" />
+    <input id="room-code" type="text" placeholder="e.g. DP-108" value="DP-108" />
 
     <label>Match Value (Total Pot Coins)</label>
     <select id="pot-select">
@@ -137,9 +182,9 @@
     </select>
 
     <div class="info-box">
-      💰 Har player ke paas <b>500 Coins</b> starting balance hai.<br>
-      🛡️ <b>Anti-Cheat Active:</b> Screenshot block (APK mein) & background/call alert sabko dikhega.<br>
-      🎙️ Live Voice Chat toggle upar milega (mute/unmute).
+      🃏 Pehle <b>5-5 patte</b> bantenge. Jiske paas chal ka colour na ho, woh jo patta fekega wahi <b>Trump</b> banega.<br>
+      🚫 <b>No Cheating:</b> Agar chal wala colour haath mein hai, toh wahi chalna zaroori hai.<br>
+      💰 Har player ke paas <b>500 Coins</b> starting balance hai.
     </div>
 
     <button type="button" class="btn" id="start-btn">Game Shuru Karein</button>
@@ -149,39 +194,39 @@
 <div id="game">
   <div class="topbar">
     <span class="badge">Room: <span id="lbl-room">DP-108</span> | Pot: <span id="lbl-pot">100</span></span>
-    <span class="badge" id="lbl-trump">Trump: ?</span>
+    <span class="badge" id="lbl-trump">Trump: Open nahi</span>
     <button type="button" class="voice-btn" id="voice-btn">🎙️ Mic ON</button>
   </div>
 
   <div class="score-strip">
-    <div>👥 Team A: <b id="sc-a">0</b> Dehle (<span id="hd-a">0</span> Haath)</div>
-    <div>⚔️ Team B: <b id="sc-b">0</b> Dehle (<span id="hd-b">0</span> Haath)</div>
+    <div>👥 Team A: <b id="sc-a">0</b> Dehle (<span id="hd-a">0</span>)</div>
+    <div>⚔️ Team B: <b id="sc-b">0</b> Dehle (<span id="hd-b">0</span>)</div>
     <div>💰 Coins: <b id="lbl-coins">500</b></div>
   </div>
 
   <div class="table-area">
-    <div class="player-tag" id="p-top">Partner (Team A)</div>
-    <div class="player-tag" id="p-left">Opponent 2 (Team B)</div>
-    <div class="player-tag" id="p-right">Opponent 1 (Team B)</div>
+    <div class="seat" id="seat-top">
+      <div class="avatar">👩</div>
+      <div class="seat-name">Priya (A)</div>
+    </div>
+    <div class="seat" id="seat-left">
+      <div class="avatar">🧔</div>
+      <div class="seat-name">Vikram (B)</div>
+    </div>
+    <div class="seat" id="seat-right">
+      <div class="avatar">👧</div>
+      <div class="seat-name">Neha (B)</div>
+    </div>
     <div class="trick-zone" id="trick-zone"></div>
+    <div class="seat" id="seat-bottom">
+      <div class="avatar" style="width:36px;height:36px;font-size:20px;">👨</div>
+      <div class="seat-name" id="lbl-my-name">Player 1 (A)</div>
+    </div>
   </div>
 
   <div class="hand-area">
-    <div id="status-text">Apne 5 patte dekh kar Trump (Hukum) chunein...</div>
+    <div id="status-text">Pehle 5-5 patte bant rahe hain...</div>
     <div class="hand" id="my-hand"></div>
-  </div>
-</div>
-
-<div class="modal" id="trump-modal">
-  <div class="panel" style="text-align:center;">
-    <h2>🃏 Trump (Hukum) Chunein</h2>
-    <div class="sub">Shuru ke 5 patte dekh kar apna Hukum select karein</div>
-    <div class="suit-grid">
-      <button type="button" class="suit-btn" data-suit="♠">♠ Hukum</button>
-      <button type="button" class="suit-btn" data-suit="♥" style="color:#ff6b6b">♥ Paan</button>
-      <button type="button" class="suit-btn" data-suit="♦" style="color:#ff6b6b">♦ Eent</button>
-      <button type="button" class="suit-btn" data-suit="♣">♣ Chidi</button>
-    </div>
   </div>
 </div>
 
@@ -195,8 +240,11 @@
 
 <script>
 const SUITS = ['♠', '♥', '♦', '♣'];
+const SUIT_NAMES = { '♠': 'Hukum ♠', '♥': 'Paan ♥', '♦': 'Eent ♦', '♣': 'Chidi ♣' };
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
+const SEAT_IDS = ['seat-bottom', 'seat-right', 'seat-top', 'seat-left'];
+const NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
 
 let playerName = 'Player 1';
 let coins = 500;
@@ -204,6 +252,7 @@ let pot = 100;
 let deck = [];
 let hands = [[],[],[],[]];
 let trump = null;
+let remainingDealt = false;
 let trick = [];
 let turn = 0;
 let leadSuit = null;
@@ -217,7 +266,7 @@ function showAlert(msg) {
   if (!b) return;
   b.textContent = msg;
   b.style.display = 'block';
-  setTimeout(() => { b.style.display = 'none'; }, 4000);
+  setTimeout(() => { b.style.display = 'none'; }, 3500);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -249,19 +298,17 @@ async function toggleVoice() {
 }
 
 function startGame() {
-  try {
-    playerName = document.getElementById('player-name').value.trim() || 'Player 1';
-    const room = document.getElementById('room-code').value.trim() || 'DP-108';
-    pot = parseInt(document.getElementById('pot-select').value, 10) || 100;
+  playerName = document.getElementById('player-name').value.trim() || 'Player 1';
+  NAMES[0] = playerName;
+  document.getElementById('lbl-my-name').textContent = `${playerName} (A)`;
+  const room = document.getElementById('room-code').value.trim() || 'DP-108';
+  pot = parseInt(document.getElementById('pot-select').value, 10) || 100;
 
-    document.getElementById('lbl-room').textContent = room;
-    document.getElementById('lbl-pot').textContent = pot;
-    document.getElementById('lobby').style.display = 'none';
-    document.getElementById('game').style.display = 'flex';
-    nextRound();
-  } catch (err) {
-    alert('Error: ' + err.message);
-  }
+  document.getElementById('lbl-room').textContent = room;
+  document.getElementById('lbl-pot').textContent = pot;
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  nextRound();
 }
 
 function createDeck() {
@@ -274,44 +321,61 @@ function createDeck() {
   return d;
 }
 
+function highlightTurn() {
+  SEAT_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', i === turn);
+  });
+}
+
 function nextRound() {
   document.getElementById('result-modal').style.display = 'none';
   deck = createDeck();
   hands = [[],[],[],[]];
   trump = null;
+  remainingDealt = false;
   trick = [];
   leadSuit = null;
   dehle = [0, 0];
   haath = [0, 0];
-  turn = 0;
+  turn = 0; // First dealt player starts
 
-  for (let p = 0; p < 4; p++) hands[p] = deck.splice(0, 5);
+  for (let p = 0; p < 4; p++) {
+    hands[p] = deck.splice(0, 5);
+    sortHand(p);
+  }
+  document.getElementById('lbl-trump').textContent = 'Trump: Open nahi';
+  document.getElementById('trick-zone').innerHTML = '';
   updateScoreUI();
+  highlightTurn();
   renderHand();
-  document.getElementById('lbl-trump').textContent = 'Trump: ?';
-  document.getElementById('status-text').textContent = 'Pehle 5 patte dekh kar Trump (Hukum) chunein!';
-  document.getElementById('trump-modal').style.display = 'flex';
+  document.getElementById('status-text').textContent = '5-5 patte bat gaye! Aap pehli chaal chalen.';
 }
 
-function setTrump(suit) {
-  trump = suit;
-  document.getElementById('trump-modal').style.display = 'none';
-  document.getElementById('lbl-trump').textContent = `Trump: ${suit}`;
+function sortHand(p) {
+  hands[p].sort((a,b) => a.s === b.s ? RANK_VAL[b.r] - RANK_VAL[a.r] : a.s.localeCompare(b.s));
+}
+
+function dealRemainingCards() {
+  if (remainingDealt) return;
+  remainingDealt = true;
   for (let p = 0; p < 4; p++) {
     hands[p].push(...deck.splice(0, 8));
-    hands[p].sort((a,b) => a.s === b.s ? RANK_VAL[b.r] - RANK_VAL[a.r] : a.s.localeCompare(b.s));
+    sortHand(p);
   }
   renderHand();
-  document.getElementById('status-text').textContent = `Trump ${suit} set! Aapki baari hai, patta fekein.`;
+  showAlert('Baaki 8-8 patte bhi sabko baant diye gaye!');
 }
 
 function renderHand() {
   const el = document.getElementById('my-hand');
   el.innerHTML = '';
+  const hasLead = leadSuit && hands[0].some(c => c.s === leadSuit);
   hands[0].forEach((c, idx) => {
     const div = document.createElement('div');
     const isRed = (c.s === '♥' || c.s === '♦');
-    div.className = `card ${isRed ? 'red' : ''} ${c.r === '10' ? 'ten' : ''}`;
+    const isLocked = (turn === 0 && hasLead && c.s !== leadSuit);
+    div.className = `card ${isRed ? 'red' : ''} ${c.r === '10' ? 'ten' : ''} ${isLocked ? 'locked' : ''}`;
     div.innerHTML = `<div>${c.r}</div><div class="center">${c.s}</div><div class="bot">${c.s}</div>`;
     div.addEventListener('click', () => playCard(0, idx));
     el.appendChild(div);
@@ -319,14 +383,23 @@ function renderHand() {
 }
 
 function playCard(player, idx) {
-  if (!trump || turn !== player || trick.length >= 4) return;
+  if (turn !== player || trick.length >= 4) return;
   const card = hands[player][idx];
-  if (player === 0 && leadSuit && card.s !== leadSuit) {
-    if (hands[0].some(c => c.s === leadSuit)) {
-      showAlert(`Pehle ${leadSuit} suit ka patta chalna zaroori hai!`);
+
+  // Strict Anti-Cheat Follow Suit Rule
+  if (leadSuit && card.s !== leadSuit) {
+    if (hands[player].some(c => c.s === leadSuit)) {
+      if (player === 0) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} hai, wahi chalna padega.`);
       return;
+    } else if (!trump) {
+      // First player who does NOT have the lead suit declares TRUMP!
+      trump = card.s;
+      document.getElementById('lbl-trump').textContent = `Trump: ${trump}`;
+      showAlert(`🎺 ${NAMES[player]} ne ${SUIT_NAMES[trump]} ko TRUMP declare kar diya!`);
+      document.getElementById('status-text').textContent = `Trump open ho gaya: ${SUIT_NAMES[trump]}`;
     }
   }
+
   hands[player].splice(idx, 1);
   if (!leadSuit) leadSuit = card.s;
   trick.push({ player, card });
@@ -334,18 +407,25 @@ function playCard(player, idx) {
   if (player === 0) renderHand();
 
   if (trick.length === 4) {
-    setTimeout(resolveTrick, 800);
+    setTimeout(resolveTrick, 850);
   } else {
     turn = (turn + 1) % 4;
-    if (turn !== 0) setTimeout(aiPlay, 400);
-    else document.getElementById('status-text').textContent = 'Aapki baari hai!';
+    highlightTurn();
+    if (turn !== 0) {
+      document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari hai...`;
+      setTimeout(aiPlay, 550);
+    } else {
+      renderHand();
+      document.getElementById('status-text').textContent = 'Aapki baari hai! Patta chalen.';
+    }
   }
 }
 
 function aiPlay() {
   const h = hands[turn];
+  if (!h.length) return;
   let idx = h.findIndex(c => c.s === leadSuit);
-  if (idx === -1) idx = 0;
+  if (idx === -1) idx = 0; // Doesn't have lead suit -> plays first card (declares trump if unset!)
   playCard(turn, idx);
 }
 
@@ -362,7 +442,7 @@ function renderTrick() {
 }
 
 function cardPower(c) {
-  if (c.s === trump) return 100 + RANK_VAL[c.r];
+  if (trump && c.s === trump) return 100 + RANK_VAL[c.r];
   if (c.s === leadSuit) return 50 + RANK_VAL[c.r];
   return RANK_VAL[c.r];
 }
@@ -374,15 +454,27 @@ function resolveTrick() {
   haath[winTeam]++;
   const tensWon = trick.filter(t => t.card.r === '10').length;
   dehle[winTeam] += tensWon;
-  trick = []; leadSuit = null;
-  renderTrick(); updateScoreUI();
+
+  trick = [];
+  leadSuit = null;
+  renderTrick();
+  updateScoreUI();
+
+  // After the first trick or once trump is opened, deal remaining 8-8 cards
+  if (!remainingDealt && (trump || haath[0] + haath[1] === 1)) {
+    dealRemainingCards();
+  }
+
   if (hands[0].length === 0) { finishRound(); return; }
+
   turn = win.player;
+  highlightTurn();
   if (turn === 0) {
-    document.getElementById('status-text').textContent = tensWon ? `Badhiya! Aapne ${tensWon} Dehla pakda!` : 'Aapki baari hai!';
+    renderHand();
+    document.getElementById('status-text').textContent = tensWon ? `🎉 Aapne ${tensWon} Dehla pakda! Aapki baari.` : 'Aap haath jeete! Agli chaal chalen.';
   } else {
-    document.getElementById('status-text').textContent = `Player ${turn + 1} ki baari...`;
-    setTimeout(aiPlay, 500);
+    document.getElementById('status-text').textContent = `${NAMES[turn]} haath jeete!`;
+    setTimeout(aiPlay, 650);
   }
 }
 
@@ -423,14 +515,10 @@ function updateScoreUI() {
   document.getElementById('lbl-coins').textContent = coins;
 }
 
-// Bind all buttons safely
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('start-btn').addEventListener('click', startGame);
   document.getElementById('voice-btn').addEventListener('click', toggleVoice);
   document.getElementById('next-round-btn').addEventListener('click', nextRound);
-  document.querySelectorAll('.suit-btn').forEach(btn => {
-    btn.addEventListener('click', () => setTrump(btn.getAttribute('data-suit')));
-  });
 });
 </script>
 </body>
