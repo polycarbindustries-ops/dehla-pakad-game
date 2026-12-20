@@ -214,20 +214,23 @@
   #trump-side-box .ts-suit { font-size: 22px; line-height: 1.05; }
   #trump-side-box .ts-name { font-size: 9px; font-weight: 700; color: #fff; }
 
-  /* Clean & Spacious Trick Zone */
+  /* Clean & Spacious Trick Zone — Fixed Fast Position */
   .trick-zone {
     width: 214px; height: 170px; border: 2px solid rgba(245,197,66,0.4);
     background: rgba(0,0,0,0.22); border-radius: 999px; position: relative;
     display: flex; align-items: center; justify-content: center;
     box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
   }
-  .trick-card { position: absolute; z-index: 4; animation: throwIn 0.25s ease-out; }
+  .trick-card { position: absolute; z-index: 4; animation: throwIn 0.14s ease-out forwards; }
   .pile-card { position: absolute; z-index: 1; opacity: 0.3; pointer-events: none; }
   .tc-0 { bottom: 2px; left: 50%; transform: translateX(-50%); }
   .tc-1 { right: 6px; top: 50%; transform: translateY(-50%); }
   .tc-2 { top: 2px; left: 50%; transform: translateX(-50%); }
   .tc-3 { left: 6px; top: 50%; transform: translateY(-50%); }
-  @keyframes throwIn { 0% { transform: scale(0.45); opacity: 0.2; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes throwIn {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
 
   .quick-chat {
     display: flex; gap: 5px; overflow-x: auto; width: 100%;
@@ -673,7 +676,7 @@ let NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
 const SEAT_VOL = [100, 100, 100, 100];
 let activeVolSeat = 1;
 
-// Real HD Playing Card Image URL (Bicycle-style A, 2-10, J, Q, K)
+// Real HD Playing Card Image URL with Instant Fallback
 function getCardImgUrl(c) {
   const rCode = c.r === '10' ? '0' : c.r;
   const sCode = SUIT_CODE[c.s];
@@ -681,7 +684,9 @@ function getCardImgUrl(c) {
 }
 
 function renderCardInner(c) {
-  return `<img src="${getCardImgUrl(c)}" alt="${c.r}${c.s}" loading="eager" />`;
+  const isRed = (c.s === '♥' || c.s === '♦');
+  return `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:${isRed?'#d11a2a':'#111'};z-index:0;">${c.r}${c.s}</div>` +
+         `<img src="${getCardImgUrl(c)}" alt="${c.r}${c.s}" decoding="sync" style="position:relative;z-index:1;" onerror="this.style.display='none'" />`;
 }
 
 let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"dehlaRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on","bgm":"on"}');
@@ -871,7 +876,10 @@ function buildInitialGameState(roomPlayers) {
   const h = [[],[],[],[]];
   const initDeal = settings.trumpRule === '13' ? 13 : 5;
   for (let p = 0; p < 4; p++) h[p] = d.splice(0, initDeal);
-  const names = [playerName, 'Neha', 'Priya', 'Vikram'];
+  const myNm = document.getElementById('player-name').value.trim() || playerName;
+  playerName = myNm;
+  localStorage.setItem('dp_name', myNm);
+  const names = [myNm, 'Neha', 'Priya', 'Vikram'];
   if (roomPlayers) {
     const arr = Object.values(roomPlayers);
     const tA = arr.filter(p => p.team === 'A').map(p => p.name);
@@ -879,9 +887,10 @@ function buildInitialGameState(roomPlayers) {
     if (tA[0]) names[0] = tA[0]; if (tB[0]) names[1] = tB[0];
     if (tA[1]) names[2] = tA[1]; if (tB[1]) names[3] = tB[1];
   }
+  const startSeat = names.indexOf(myNm) !== -1 ? names.indexOf(myNm) : 0;
   return {
     names, deck: d, hands: h, trump: null, remainingDealt: (initDeal === 13),
-    trick: [], lastTrick: null, lastTrickWinner: null, turn: 0, leadSuit: null,
+    trick: [], lastTrick: null, lastTrickWinner: null, turn: startSeat, leadSuit: null,
     dehleSuits: [[], []], pendingDehlaSuits: [], tablePileCards: [], pendingOwnerPlayer: null,
     haath: [0, 0], finished: false
   };
