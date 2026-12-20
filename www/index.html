@@ -111,36 +111,59 @@
     border: 1px solid rgba(255,255,255,0.15);
   }
   #seat-top { top: 8px; left: 50%; transform: translateX(-50%); }
-  #seat-left { left: 6px; top: 48%; transform: translateY(-50%); }
-  #seat-right { right: 6px; top: 48%; transform: translateY(-50%); }
-  #seat-bottom { bottom: 6px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 8px; }
+  #seat-left { left: 6px; top: 46%; transform: translateY(-50%); }
+  #seat-right { right: 6px; top: 46%; transform: translateY(-50%); }
+  #seat-bottom { bottom: 6px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 6px; z-index: 12; }
 
-  /* Corner Captured Dehla Boxes */
+  /* FIXED Corner Captured Dehla Boxes (Always visible on top!) */
   .dehla-corner {
-    position: absolute; background: rgba(0,0,0,0.72);
-    border: 1.5px solid rgba(245,197,66,0.6); border-radius: 10px;
-    padding: 4px 7px; z-index: 15; min-width: 78px;
+    position: absolute;
+    background: rgba(0,0,0,0.85);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 5px 8px;
+    z-index: 30;
+    min-width: 88px;
+    max-width: 112px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.55);
   }
   .dehla-corner .dc-title {
-    font-size: 8px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; margin-bottom: 2px;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+    white-space: nowrap;
   }
   .dehla-corner .dc-list {
-    display: flex; gap: 3px; flex-wrap: wrap; min-height: 16px; align-items: center;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    min-height: 20px;
+    align-items: center;
   }
   .mini-dehla {
-    background: #fffbe6; border: 1px solid var(--gold); border-radius: 4px;
-    padding: 1px 4px; font-size: 10px; font-weight: 800; color: #111;
+    background: #fffbe6;
+    border: 1.5px solid var(--gold);
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #111;
+    line-height: 1.1;
   }
   .mini-dehla.red { color: #d32f2f; }
-  #dc-a-bottom { bottom: 8px; left: 8px; }
+  /* Team A: Top-Left (Partner) & Bottom-Left (You) */
   #dc-a-top { top: 8px; left: 8px; }
-  #dc-b-bottom { bottom: 8px; right: 8px; }
+  #dc-a-bottom { bottom: 52px; left: 8px; }
+  /* Team B: Bottom-Right */
+  #dc-b-bottom { bottom: 52px; right: 8px; }
 
   /* Pending Dehla Pile Indicator */
   #pending-box {
     display: none; position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%);
     background: rgba(183,28,28,0.95); border: 1.5px solid var(--gold); color: #fff;
-    padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; z-index: 25;
+    padding: 4px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; z-index: 25;
     white-space: nowrap; box-shadow: 0 3px 12px rgba(0,0,0,0.5); text-align: center;
   }
 
@@ -149,14 +172,14 @@
     display: none; position: absolute; top: 8px; right: 8px;
     background: rgba(0,0,0,0.78); border: 2px solid var(--gold);
     border-radius: 12px; padding: 5px 9px; text-align: center;
-    box-shadow: 0 0 14px rgba(245,197,66,0.55); z-index: 20;
+    box-shadow: 0 0 14px rgba(245,197,66,0.55); z-index: 30;
   }
   #trump-side-box .ts-label { font-size: 8px; font-weight: 800; color: var(--gold); letter-spacing: 0.8px; }
   #trump-side-box .ts-suit { font-size: 24px; line-height: 1.05; }
   #trump-side-box .ts-name { font-size: 9px; font-weight: 700; color: #fff; }
 
   .trick-zone {
-    width: 196px; height: 156px;
+    width: 192px; height: 150px;
     border: 2px solid rgba(245,197,66,0.35);
     background: rgba(0,0,0,0.18);
     border-radius: 999px; position: relative;
@@ -272,16 +295,16 @@
 
   <div class="table-area">
     <div class="dehla-corner" id="dc-a-top">
-      <div class="dc-title">TEAM A DEHLE</div>
-      <div class="dc-list" id="dl-a-top"><span style="font-size:9px;color:#aaa;">—</span></div>
+      <div class="dc-title">TEAM A: <span id="cnt-a-top">0</span></div>
+      <div class="dc-list" id="dl-a-top"><span style="font-size:10px;color:#bbb;">0 Dehle</span></div>
     </div>
     <div class="dehla-corner" id="dc-a-bottom">
-      <div class="dc-title">AAPKI TEAM</div>
-      <div class="dc-list" id="dl-a-bottom"><span style="font-size:9px;color:#aaa;">—</span></div>
+      <div class="dc-title">AAPKI TEAM: <span id="cnt-a-bottom">0</span></div>
+      <div class="dc-list" id="dl-a-bottom"><span style="font-size:10px;color:#bbb;">0 Dehle</span></div>
     </div>
     <div class="dehla-corner" id="dc-b-bottom">
-      <div class="dc-title">TEAM B DEHLE</div>
-      <div class="dc-list" id="dl-b-bottom"><span style="font-size:9px;color:#aaa;">—</span></div>
+      <div class="dc-title">TEAM B: <span id="cnt-b-bottom">0</span></div>
+      <div class="dc-list" id="dl-b-bottom"><span style="font-size:10px;color:#bbb;">0 Dehle</span></div>
     </div>
 
     <div id="pending-box"></div>
@@ -358,10 +381,10 @@ let turn = 0;
 let leadSuit = null;
 
 // SAME-PLAYER Consecutive Win Dehla State
-let dehleSuits = [[], []];       // Confirmed dehle per team
-let pendingDehlaSuits = [];      // Dehle currently sitting on the table
-let tablePileCards = [];         // All cards from tricks waiting to be cleared
-let pendingOwnerPlayer = null;   // Specific player (0, 1, 2, or 3) who must win the next trick!
+let dehleSuits = [[], []];
+let pendingDehlaSuits = [];
+let tablePileCards = [];
+let pendingOwnerPlayer = null;
 
 let haath = [0, 0];
 let micOn = true;
@@ -452,7 +475,11 @@ function updateTrumpDisplay() {
 function renderDehlaCorners() {
   const fmt = (arr) => arr.length
     ? arr.map(s => `<span class="mini-dehla ${(s==='♥'||s==='♦')?'red':''}">10${s}</span>`).join('')
-    : '<span style="font-size:9px;color:#aaa;">—</span>';
+    : '<span style="font-size:10px;color:#bbb;">0 Dehle</span>';
+
+  document.getElementById('cnt-a-top').textContent = dehleSuits[0].length;
+  document.getElementById('cnt-a-bottom').textContent = dehleSuits[0].length;
+  document.getElementById('cnt-b-bottom').textContent = dehleSuits[1].length;
 
   document.getElementById('dl-a-top').innerHTML = fmt(dehleSuits[0]);
   document.getElementById('dl-a-bottom').innerHTML = fmt(dehleSuits[0]);
@@ -460,7 +487,7 @@ function renderDehlaCorners() {
 
   const pBox = document.getElementById('pending-box');
   if (pendingDehlaSuits.length > 0 && pendingOwnerPlayer !== null) {
-    pBox.innerHTML = `🔥 Table Pile: ${pendingDehlaSuits.map(s => `10${s}`).join(' ')} (${tablePileCards.length} patte)<br><span style="font-size:9px;font-weight:600;">${NAMES[pendingOwnerPlayer]} ko agli sar jeetni hogi!</span>`;
+    pBox.innerHTML = `🔥 Pile: ${pendingDehlaSuits.map(s => `10${s}`).join(' ')} (${tablePileCards.length})<br><span style="font-size:9px;font-weight:600;">${NAMES[pendingOwnerPlayer]} ko agli sar jeetni hogi!</span>`;
     pBox.style.display = 'block';
   } else {
     pBox.style.display = 'none';
@@ -656,9 +683,7 @@ function resolveTrick() {
   let statusMsg = '';
   let alertMsg = '';
 
-  // EXACT SAME-PLAYER CONSECUTIVE WIN DEHLA RULE:
   if (tensInTrick.length > 0) {
-    // New dehla dropped -> pile stays on table, this specific player must win next trick
     pendingDehlaSuits.push(...tensInTrick);
     tablePileCards.push(...trick.map(t => t.card));
     pendingOwnerPlayer = winPlayer;
@@ -666,7 +691,6 @@ function resolveTrick() {
   } else if (pendingDehlaSuits.length > 0) {
     tablePileCards.push(...trick.map(t => t.card));
     if (winPlayer === pendingOwnerPlayer) {
-      // EXACT SAME player won 2 consecutive tricks -> award all pending dehle to their team!
       dehleSuits[winTeam].push(...pendingDehlaSuits);
       alertMsg = `🎉 ${NAMES[winPlayer]} ne lagatar 2 sar jeeti! ${pendingDehlaSuits.map(s=>`10${s}`).join(' ')} ${winTeam===0?'Team A':'Team B'} ko mila.`;
       pendingDehlaSuits = [];
@@ -674,7 +698,6 @@ function resolveTrick() {
       pendingOwnerPlayer = null;
       statusMsg = `${NAMES[winPlayer]} ne Dehla utha liya!`;
     } else {
-      // Different player (even teammate!) won -> pile stays on table, streak shifts to new player
       pendingOwnerPlayer = winPlayer;
       alertMsg = `🛑 ${NAMES[winPlayer]} ne sar kaat li! Ab ${NAMES[winPlayer]} ko agli sar jeetni hogi.`;
       statusMsg = `🔥 Table par Dehla baki hai! ${NAMES[winPlayer]} ko ek aur sar jeetni hogi.`;
@@ -692,7 +715,6 @@ function resolveTrick() {
     dealRemainingCards('5 patto mein Trump nahi bani! Ab saare baaki 8-8 patte baant diye gaye.');
   }
 
-  // Last (13th) trick: if any pile is still pending, winner of last trick takes it
   if (hands[0].length === 0 && remainingDealt && pendingDehlaSuits.length > 0) {
     dehleSuits[winTeam].push(...pendingDehlaSuits);
     pendingDehlaSuits = [];
