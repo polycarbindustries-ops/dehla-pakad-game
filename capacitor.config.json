@@ -1,0 +1,9 @@
+{
+  "appId": "com.dehlapakad.game",
+  "appName": "Dehla Pakad",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
