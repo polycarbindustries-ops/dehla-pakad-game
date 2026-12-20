@@ -28,6 +28,31 @@
   #confetti-canvas {
     position: fixed; inset: 0; pointer-events: none; z-index: 800; display: none;
   }
+  #dehla-pop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 750; pointer-events: none;
+  }
+  .dehla-pop-card {
+    width: 112px; height: 158px; background: #fffbe6; color: #111;
+    border: 4px solid var(--gold); border-radius: 14px; padding: 10px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    font-weight: 900; font-size: 28px;
+    box-shadow: 0 0 38px rgba(245,197,66,0.95);
+    animation: dehlaZoom 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  .dehla-pop-card.red { color: #d32f2f; }
+  .dehla-pop-card .center { text-align: center; font-size: 52px; line-height: 1; }
+  .dehla-pop-card .bot { text-align: right; font-size: 22px; }
+  #dehla-pop-text {
+    margin-top: 12px; background: rgba(0,0,0,0.85); border: 2px solid var(--gold);
+    color: var(--gold); padding: 6px 16px; border-radius: 99px;
+    font-size: 14px; font-weight: 800; text-align: center;
+  }
+  @keyframes dehlaZoom {
+    0% { transform: scale(0.25) rotate(-12deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
 
   /* Lobby & Waiting Room */
   #lobby, #waiting-room {
@@ -202,7 +227,6 @@
   .tc-0 { bottom: 6px; } .tc-1 { right: 12px; } .tc-2 { top: 6px; } .tc-3 { left: 12px; }
   @keyframes throwIn { 0% { transform: scale(0.45); opacity: 0.2; } 100% { transform: scale(1); opacity: 1; } }
 
-  /* Quick Chat Strip */
   .quick-chat {
     display: flex; gap: 5px; overflow-x: auto; width: 100%;
     padding: 4px 6px; background: rgba(0,0,0,0.45);
@@ -248,6 +272,10 @@
 <body>
 
 <canvas id="confetti-canvas"></canvas>
+<div id="dehla-pop">
+  <div id="dehla-pop-cards" style="display:flex; gap:10px;"></div>
+  <div id="dehla-pop-text">🎉 Dehla Jeeta!</div>
+</div>
 <div id="alert-banner"></div>
 <div id="remote-audios" style="display:none;"></div>
 
@@ -264,7 +292,6 @@
       <div class="nav-tab" data-tab="tab-settings">⚙️ Settings</div>
     </div>
 
-    <!-- TAB 1: PLAY -->
     <div id="tab-play">
       <label>Aapka Naam (Profile)</label>
       <input id="player-name" type="text" maxlength="15" value="Player 1" />
@@ -300,7 +327,6 @@
       </div>
     </div>
 
-    <!-- TAB 2: WORLDWIDE ONLINE PLAYERS -->
     <div id="tab-online" style="display:none;">
       <div style="font-size:11px; color:#b8e0c9; margin-bottom:6px;">
         Duniya bhar ke online players — kisi ko bhi invite bhejein!
@@ -308,7 +334,6 @@
       <div id="worldwide-list"><div class="list-item"><span style="color:#bbb;">Connecting...</span></div></div>
     </div>
 
-    <!-- TAB 3: PERSONAL HISTORY LEDGER -->
     <div id="tab-history" style="display:none;">
       <div style="font-size:11px; color:#69f0ae; text-align:center; margin-bottom:6px;">
         📸 Screenshot is screen par ALLOWED hai!
@@ -319,7 +344,6 @@
       <div id="history-container"></div>
     </div>
 
-    <!-- TAB 4: SETTINGS -->
     <div id="tab-settings" style="display:none;">
       <label>Dehla Uthane ka Rule</label>
       <select id="set-dehla-rule">
@@ -440,7 +464,6 @@
     </div>
   </div>
 
-  <!-- QUICK CHAT & STICKERS -->
   <div class="quick-chat">
     <button type="button" class="qc-btn" data-msg="Dehla daal! 🔟">Dehla daal!</button>
     <button type="button" class="qc-btn" data-msg="Trump kaat! 🎺">Trump kaat!</button>
@@ -617,7 +640,6 @@ let NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
 const SEAT_VOL = [100, 100, 100, 100];
 let activeVolSeat = 1;
 
-// Saved Settings & Stats
 let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"dehlaRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on"}');
 let kotCount = parseInt(localStorage.getItem('dp_kot_count') || '0', 10);
 let playerLedger = JSON.parse(localStorage.getItem('dp_ledger') || '{}');
@@ -630,7 +652,6 @@ let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = n
 let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
 let haath = [0, 0], micOn = true, holdTimer = null, turnInterval = null, turnSecsLeft = 15;
 
-// Built-in Web Audio SFX (No MP3 files needed!)
 let audioCtx = null;
 function playSfx(type) {
   if (settings.sfx !== 'on') return;
@@ -662,7 +683,6 @@ function playSfx(type) {
   } catch (e) {}
 }
 
-// Confetti Celebration for KOT
 function launchConfetti() {
   const c = document.getElementById('confetti-canvas');
   c.style.display = 'block';
@@ -677,14 +697,26 @@ function launchConfetti() {
   let frames = 0;
   const loop = () => {
     ctx.clearRect(0, 0, c.width, c.height);
-    pieces.forEach(p => {
-      p.x += p.vx; p.y += p.vy;
-      ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.w, p.h);
-    });
+    pieces.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.w, p.h); });
     if (++frames < 130) requestAnimationFrame(loop);
     else c.style.display = 'none';
   };
   loop();
+}
+
+function showDehlaCelebration(suits, winnerName) {
+  const wrap = document.getElementById('dehla-pop');
+  const box = document.getElementById('dehla-pop-cards');
+  const txt = document.getElementById('dehla-pop-text');
+  box.innerHTML = suits.map(s => {
+    const isRed = (s === '♥' || s === '♦');
+    return `<div class="dehla-pop-card ${isRed ? 'red' : ''}"><div>10</div><div class="center">${s}</div><div class="bot">${s}</div></div>`;
+  }).join('');
+  txt.textContent = `🎉 ${winnerName} ne ${suits.map(s => '10' + s).join(' ')} jeeta!`;
+  wrap.style.display = 'flex';
+  playSfx('dehla');
+  launchConfetti();
+  setTimeout(() => { wrap.style.display = 'none'; }, 2200);
 }
 
 function showChatBubble(seat, msg) {
@@ -724,12 +756,10 @@ function startTurnTimer() {
 }
 
 function shareWhatsApp(text) {
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank');
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 
 function renderHistory() {
-  // Player-wise ledger
   const pl = document.getElementById('player-ledger-container');
   const keys = Object.keys(playerLedger);
   if (!keys.length) pl.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi player record nahi hai.</span></div>';
@@ -738,7 +768,6 @@ function renderHistory() {
       keys.map(k => `<tr><td>${k}</td><td class="${playerLedger[k]>=0?'profit':'loss'}">${playerLedger[k]>=0?'+':''}${playerLedger[k]}</td></tr>`).join('') +
       `</table>`;
   }
-  // Daily match list
   const c = document.getElementById('history-container');
   if (!matchHistory.length) c.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi match record nahi hai.</span></div>';
   else {
@@ -746,7 +775,6 @@ function renderHistory() {
       matchHistory.slice().reverse().slice(0, 15).map(h => `<tr><td>${h.room}<br><span style="font-size:9px;color:#bbb;">${h.date}</span></td><td>${h.title}</td><td class="${h.delta>=0?'profit':'loss'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`).join('') +
       `</table>`;
   }
-  // Crown badge in lobby
   const pc = document.getElementById('profile-crown');
   pc.innerHTML = kotCount > 0 ? `<span class="kot-badge">👑🧥 KOT KING (${kotCount})</span> • Pro Edition` : `Pro Edition • Timers • Quick Chat • Settings`;
 }
@@ -1014,12 +1042,10 @@ function resolveTrick() {
 
   const tensInTrick = trick.filter(t => t.card.r === '10').map(t => t.card.s);
 
-  // Single-Sar vs Default 2-Sar (Same Player)
   if (settings.dehlaRule === '1sar') {
     if (tensInTrick.length > 0) {
       dehleSuits[winTeam].push(...tensInTrick);
-      playSfx('dehla');
-      showAlert(`🎉 ${NAMES[winPlayer]} ne seedha ${tensInTrick.map(s=>`10${s}`).join(' ')} utha liya!`);
+      showDehlaCelebration(tensInTrick, NAMES[winPlayer]);
     }
   } else {
     if (tensInTrick.length > 0) {
@@ -1030,8 +1056,7 @@ function resolveTrick() {
       tablePileCards.push(...trick.map(t => t.card));
       if (winPlayer === pendingOwnerPlayer) {
         dehleSuits[winTeam].push(...pendingDehlaSuits);
-        playSfx('dehla');
-        showAlert(`🎉 ${NAMES[winPlayer]} ne Dehla utha liya!`);
+        showDehlaCelebration(pendingDehlaSuits.slice(), NAMES[winPlayer]);
         pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
       } else {
         pendingOwnerPlayer = winPlayer;
@@ -1048,6 +1073,7 @@ function resolveTrick() {
   }
   if ((hands[0] && hands[0].length === 0) && remainingDealt && pendingDehlaSuits.length > 0) {
     dehleSuits[winTeam].push(...pendingDehlaSuits);
+    showDehlaCelebration(pendingDehlaSuits.slice(), NAMES[winPlayer]);
     pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
   }
 
@@ -1080,7 +1106,6 @@ function finishRound(fromRemote) {
     coins += delta;
     const entry = { room: currentRoom, title, delta, date: new Date().toLocaleDateString('en-IN') };
     matchHistory.push(entry); localStorage.setItem('dp_history', JSON.stringify(matchHistory));
-    // Update player-wise ledger vs opponents
     [NAMES[1], NAMES[3]].forEach(opp => {
       if (!opp) return;
       playerLedger[opp] = (playerLedger[opp] || 0) + (delta / 2);
@@ -1156,7 +1181,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, 800);
 
-  // Tabs
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
@@ -1169,7 +1193,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Save Settings
   document.getElementById('btn-save-settings').addEventListener('click', () => {
     settings = {
       dehlaRule: document.getElementById('set-dehla-rule').value,
@@ -1182,12 +1205,10 @@ document.addEventListener('DOMContentLoaded', () => {
     playSfx('dehla');
   });
 
-  // Share Game Buttons
   document.getElementById('btn-share-game').addEventListener('click', () => shareWhatsApp('🃏 Aao Dehla Pakad khelte hain! Install karo aur mere saath Online Table join karo.'));
   document.getElementById('wr-share-btn').addEventListener('click', () => shareWhatsApp(`🃏 Dehla Pakad Room "${currentRoom}" join karo! Starting Coins: ${startCoins}, Pot: ${pot}.`));
   document.getElementById('res-share-btn').addEventListener('click', () => shareWhatsApp(window._lastResultText || 'Dehla Pakad match khatam!'));
 
-  // Quick Chat
   document.querySelectorAll('.qc-btn').forEach(b => {
     b.addEventListener('click', () => {
       const msg = b.getAttribute('data-msg');
@@ -1196,7 +1217,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Modes
   document.getElementById('btn-mode-computer').addEventListener('click', enterBotGame);
   document.getElementById('btn-show-create').addEventListener('click', () => {
     document.getElementById('box-create').style.display = 'block'; document.getElementById('box-join').style.display = 'none';
@@ -1233,7 +1253,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.fbLeaveRoom) window.fbLeaveRoom(currentRoom, playerName); goLobby();
   });
 
-  // Speaker Volume
   document.querySelectorAll('.spk-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
