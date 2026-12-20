@@ -11,8 +11,8 @@
     --gold: #f5c542;
     --danger: #e53935;
     --dark: #0a2416;
-    --card-w: 56px;
-    --card-h: 80px;
+    --card-w: 58px;
+    --card-h: 84px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -37,7 +37,7 @@
     width: 112px; height: 158px; background: #fffbe6; color: #111;
     border: 4px solid var(--gold); border-radius: 14px; padding: 10px;
     display: flex; flex-direction: column; justify-content: space-between;
-    font-weight: 900; font-size: 28px;
+    font-weight: 900; font-size: 26px;
     box-shadow: 0 0 38px rgba(245,197,66,0.95);
     animation: dehlaZoom 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
   }
@@ -162,11 +162,11 @@
   .seat { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 10; }
   .avatar-wrap { position: relative; }
   .avatar {
-    width: 46px; height: 46px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: radial-gradient(circle, #2e7d52, #0b2919);
     border: 3px solid rgba(255,255,255,0.45);
     display: flex; align-items: center; justify-content: center;
-    font-size: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
   .seat.active .avatar { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,197,66,0.9); transform: scale(1.08); }
   .spk-btn {
@@ -186,25 +186,25 @@
     margin-top: 2px; background: rgba(0,0,0,0.68); padding: 2px 7px;
     border-radius: 8px; font-size: 10px; font-weight: 700; white-space: nowrap;
   }
-  #seat-top { top: 6px; left: 50%; transform: translateX(-50%); }
-  #seat-left { left: 6px; top: 45%; transform: translateY(-50%); }
-  #seat-right { right: 6px; top: 45%; transform: translateY(-50%); }
-  #seat-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 6px; z-index: 12; }
+  #seat-top { top: 4px; left: 50%; transform: translateX(-50%); }
+  #seat-left { left: 4px; top: 44%; transform: translateY(-50%); }
+  #seat-right { right: 4px; top: 44%; transform: translateY(-50%); }
+  #seat-bottom { bottom: 2px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 6px; z-index: 12; }
 
   .dehla-corner {
     position: absolute; background: rgba(0,0,0,0.85); border: 2px solid var(--gold);
-    border-radius: 10px; padding: 4px 7px; z-index: 30; min-width: 84px; max-width: 110px;
+    border-radius: 10px; padding: 4px 7px; z-index: 30; min-width: 82px; max-width: 106px;
   }
   .dehla-corner .dc-title { font-size: 9px; font-weight: 800; color: var(--gold); margin-bottom: 2px; white-space: nowrap; }
   .dehla-corner .dc-list { display: flex; gap: 3px; flex-wrap: wrap; min-height: 18px; align-items: center; }
   .mini-dehla { background: #fffbe6; border: 1.5px solid var(--gold); border-radius: 4px; padding: 1px 4px; font-size: 10px; font-weight: 900; color: #111; }
   .mini-dehla.red { color: #d32f2f; }
   #dc-a-top { top: 6px; left: 6px; }
-  #dc-a-bottom { bottom: 48px; left: 6px; }
-  #dc-b-bottom { bottom: 48px; right: 6px; }
+  #dc-a-bottom { bottom: 44px; left: 6px; }
+  #dc-b-bottom { bottom: 44px; right: 6px; }
 
   #pending-box {
-    display: none; position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
+    display: none; position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
     background: rgba(183,28,28,0.95); border: 1.5px solid var(--gold); color: #fff;
     padding: 4px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; z-index: 25;
     white-space: nowrap; text-align: center;
@@ -218,14 +218,19 @@
   #trump-side-box .ts-suit { font-size: 22px; line-height: 1.05; }
   #trump-side-box .ts-name { font-size: 9px; font-weight: 700; color: #fff; }
 
+  /* Clean & Spacious Trick Zone */
   .trick-zone {
-    width: 188px; height: 144px; border: 2px solid rgba(245,197,66,0.35);
-    background: rgba(0,0,0,0.18); border-radius: 999px; position: relative;
+    width: 214px; height: 168px; border: 2px solid rgba(245,197,66,0.4);
+    background: rgba(0,0,0,0.22); border-radius: 999px; position: relative;
     display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
   }
   .trick-card { position: absolute; z-index: 4; animation: throwIn 0.25s ease-out; }
-  .pile-card { position: absolute; z-index: 1; opacity: 0.42; pointer-events: none; }
-  .tc-0 { bottom: 6px; } .tc-1 { right: 12px; } .tc-2 { top: 6px; } .tc-3 { left: 12px; }
+  .pile-card { position: absolute; z-index: 1; opacity: 0.32; pointer-events: none; }
+  .tc-0 { bottom: 2px; left: 50%; transform: translateX(-50%); }
+  .tc-1 { right: 6px; top: 50%; transform: translateY(-50%); }
+  .tc-2 { top: 2px; left: 50%; transform: translateX(-50%); }
+  .tc-3 { left: 6px; top: 50%; transform: translateY(-50%); }
   @keyframes throwIn { 0% { transform: scale(0.45); opacity: 0.2; } 100% { transform: scale(1); opacity: 1; } }
 
   .quick-chat {
@@ -240,23 +245,51 @@
   }
 
   .hand-area {
-    background: rgba(0,0,0,0.48); padding: 6px 6px 10px;
+    background: rgba(0,0,0,0.5); padding: 6px 6px 10px;
     display: flex; flex-direction: column; align-items: center;
-    border-top: 1px solid rgba(245,197,66,0.25);
+    border-top: 1px solid rgba(245,197,66,0.28);
   }
   #status-text { font-size: 11px; color: var(--gold); margin-bottom: 4px; font-weight: 700; text-align: center; }
   .hand { display: flex; justify-content: flex-start; overflow-x: auto; width: 100%; padding: 4px 6px; gap: 5px; }
+
+  /* ORIGINAL PLAYING CARD AESTHETICS */
   .card {
+    position: relative;
     width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
-    background: #fff; color: #111; border-radius: 8px; padding: 4px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    font-weight: 800; font-size: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.45); cursor: pointer;
+    background: linear-gradient(145deg, #ffffff 0%, #f7f7f5 100%);
+    color: #141414; border-radius: 7px; border: 1px solid #d4d4d4;
+    box-shadow: 0 4px 9px rgba(0,0,0,0.5); cursor: pointer; overflow: hidden;
+    user-select: none;
   }
-  .card.red { color: #d32f2f; }
-  .card.ten { border: 2px solid var(--gold); background: #fffbe6; }
-  .card.locked { opacity: 0.48; }
-  .card .center { text-align: center; font-size: 22px; line-height: 1; }
-  .card .bot { text-align: right; font-size: 11px; }
+  .card.red { color: #d11a2a; }
+  .card.ten {
+    border: 2px solid var(--gold);
+    background: linear-gradient(145deg, #fffdf0 0%, #fff4c4 100%);
+    box-shadow: 0 0 12px rgba(245,197,66,0.7), 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .card.locked { opacity: 0.48; filter: grayscale(20%); }
+
+  .c-corner {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    font-weight: 900; line-height: 0.92; font-size: 10px;
+  }
+  .c-corner.tl { top: 3px; left: 3px; }
+  .c-corner.br { bottom: 3px; right: 3px; transform: rotate(180deg); }
+  .c-corner .cs { font-size: 8px; }
+
+  .c-body {
+    position: absolute; inset: 12px 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pip { position: absolute; font-size: 12px; line-height: 1; transform: translate(-50%, -50%); }
+  .pip.ace { font-size: 28px; left: 50%; top: 50%; }
+  .court-box {
+    width: 100%; height: 100%; border: 1px solid currentColor; border-radius: 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(245,197,66,0.08);
+  }
+  .court-box .cb-rank { font-size: 18px; font-weight: 900; line-height: 1; }
+  .court-box .cb-suit { font-size: 14px; line-height: 1; margin-top: 2px; }
 
   .modal {
     position: fixed; inset: 0; background: rgba(0,0,0,0.88);
@@ -284,7 +317,7 @@
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub" id="profile-crown">Pro Edition • Timers • Quick Chat • Settings</div>
+    <div class="sub" id="profile-crown">Pro Edition • Original Cards • Ambient Music</div>
 
     <div class="nav-tabs">
       <div class="nav-tab active" data-tab="tab-play">🎮 Play</div>
@@ -371,6 +404,12 @@
 
       <label>Sound Effects & Vibration</label>
       <select id="set-sfx">
+        <option value="on">ON (Default)</option>
+        <option value="off">OFF</option>
+      </select>
+
+      <label>Background Music (Halka Ambient)</label>
+      <select id="set-bgm">
         <option value="on">ON (Default)</option>
         <option value="off">OFF</option>
       </select>
@@ -533,8 +572,7 @@
     appId: "1:70726619824:web:ce9ae86e3948c6d939a175"
   };
 
-  let db = null;
-  let auth = null;
+  let db = null, auth = null;
   try {
     const app = initializeApp(firebaseConfig);
     db = getDatabase(app);
@@ -660,7 +698,38 @@ let NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
 const SEAT_VOL = [100, 100, 100, 100];
 let activeVolSeat = 1;
 
-let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"dehlaRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on"}');
+// Authentic Playing Card Pip Layouts (percentage x, y)
+const PIP_LAYOUT = {
+  '2': [[50,20],[50,80]],
+  '3': [[50,18],[50,50],[50,82]],
+  '4': [[26,20],[74,20],[26,80],[74,80]],
+  '5': [[26,20],[74,20],[50,50],[26,80],[74,80]],
+  '6': [[26,20],[74,20],[26,50],[74,50],[26,80],[74,80]],
+  '7': [[26,20],[74,20],[50,35],[26,50],[74,50],[26,80],[74,80]],
+  '8': [[26,18],[74,18],[50,34],[26,50],[74,50],[50,66],[26,82],[74,82]],
+  '9': [[26,16],[74,16],[26,38],[74,38],[50,50],[26,62],[74,62],[26,84],[74,84]],
+  '10': [[26,15],[74,15],[50,29],[26,41],[74,41],[26,59],[74,59],[50,71],[26,85],[74,85]]
+};
+
+function renderCardInner(c) {
+  let body = '';
+  if (c.r === 'A') {
+    body = `<span class="pip ace">${c.s}</span>`;
+  } else if (c.r === 'J' || c.r === 'Q' || c.r === 'K') {
+    body = `<div class="court-box"><span class="cb-rank">${c.r}</span><span class="cb-suit">${c.s}</span></div>`;
+  } else {
+    const pts = PIP_LAYOUT[c.r] || [[50,50]];
+    body = pts.map(([x,y]) => `<span class="pip" style="left:${x}%;top:${y}%;${y>60?'transform:translate(-50%,-50%) rotate(180deg);':''}">${c.s}</span>`).join('');
+  }
+  return `
+    <div class="c-corner tl"><span>${c.r}</span><span class="cs">${c.s}</span></div>
+    <div class="c-body">${body}</div>
+    <div class="c-corner br"><span>${c.r}</span><span class="cs">${c.s}</span></div>
+  `;
+}
+
+let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"dehlaRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on","bgm":"on"}');
+if (!settings.bgm) settings.bgm = 'on';
 let kotCount = parseInt(localStorage.getItem('dp_kot_count') || '0', 10);
 let playerLedger = JSON.parse(localStorage.getItem('dp_ledger') || '{}');
 let matchHistory = JSON.parse(localStorage.getItem('dp_history') || '[]');
@@ -672,11 +741,45 @@ let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = n
 let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
 let haath = [0, 0], micOn = true, holdTimer = null, turnInterval = null, turnSecsLeft = 15;
 
-let audioCtx = null;
+let audioCtx = null, bgmTimer = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function startBGM() {
+  stopBGM();
+  if (settings.bgm !== 'on') return;
+  try {
+    initAudio();
+    const notes = [261.63, 293.66, 329.63, 392.00, 329.63, 293.66];
+    let step = 0;
+    const playTone = () => {
+      if (settings.bgm !== 'on' || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[step % notes.length];
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.025, audioCtx.currentTime + 0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 2.3);
+      step++;
+    };
+    playTone();
+    bgmTimer = setInterval(playTone, 2400);
+  } catch (e) {}
+}
+
+function stopBGM() {
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+}
+
 function playSfx(type) {
   if (settings.sfx !== 'on') return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    initAudio();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain); gain.connect(audioCtx.destination);
@@ -796,7 +899,7 @@ function renderHistory() {
       `</table>`;
   }
   const pc = document.getElementById('profile-crown');
-  pc.innerHTML = kotCount > 0 ? `<span class="kot-badge">👑🧥 KOT KING (${kotCount})</span> • Pro Edition` : `Pro Edition • Timers • Quick Chat • Settings`;
+  pc.innerHTML = kotCount > 0 ? `<span class="kot-badge">👑🧥 KOT KING (${kotCount})</span> • Pro Edition` : `Pro Edition • Original Cards • Ambient Music`;
 }
 
 function goLobby() {
@@ -901,6 +1004,7 @@ function enterOnlineGame() {
   if (window.startWebRTCVoice) window.startWebRTCVoice(currentRoom, playerName);
   if (window.fbWatchGameState) window.fbWatchGameState(currentRoom, applyGameState);
   if (window.fbWatchQuickChat) window.fbWatchQuickChat(currentRoom, (c) => showChatBubble(c.seat, c.msg));
+  startBGM();
 }
 
 function enterBotGame() {
@@ -913,6 +1017,7 @@ function enterBotGame() {
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
   if (window.setSecureScreen) window.setSecureScreen(true);
+  startBGM();
   nextRound();
 }
 
@@ -971,7 +1076,7 @@ function renderHand() {
     const origIdx = hands[mySeat].findIndex(x => x.s === c.s && x.r === c.r);
     const div = document.createElement('div');
     div.className = `card ${(c.s==='♥'||c.s==='♦')?'red':''} ${c.r==='10'?'ten':''} ${(turn===mySeat&&hasLead&&c.s!==leadSuit)?'locked':''}`;
-    div.innerHTML = `<div>${c.r}</div><div class="center">${c.s}</div><div class="bot">${c.s}</div>`;
+    div.innerHTML = renderCardInner(c);
     div.addEventListener('click', () => playCard(mySeat, origIdx));
     el.appendChild(div);
   });
@@ -1027,20 +1132,20 @@ function aiPlay() {
 function renderTrick() {
   const zone = document.getElementById('trick-zone'); zone.innerHTML = '';
   if (tablePileCards.length > 0) {
-    const sc = Math.min(tablePileCards.length, 6);
+    const sc = Math.min(tablePileCards.length, 5);
     for (let i = 0; i < sc; i++) {
       const pc = tablePileCards[tablePileCards.length - sc + i];
       const div = document.createElement('div');
       div.className = `card pile-card ${(pc.s==='♥'||pc.s==='♦')?'red':''} ${pc.r==='10'?'ten':''}`;
-      div.style.transform = `rotate(${(i-2.5)*6}deg) scale(0.82)`;
-      div.innerHTML = `<div>${pc.r}</div><div class="center">${pc.s}</div><div class="bot">${pc.s}</div>`;
+      div.style.transform = `rotate(${(i-2)*6}deg) scale(0.75)`;
+      div.innerHTML = renderCardInner(pc);
       zone.appendChild(div);
     }
   }
   trick.forEach(t => {
     const div = document.createElement('div');
     div.className = `card trick-card tc-${t.player} ${(t.card.s==='♥'||t.card.s==='♦')?'red':''} ${t.card.r==='10'?'ten':''}`;
-    div.innerHTML = `<div>${t.card.r}</div><div class="center">${t.card.s}</div><div class="bot">${t.card.s}</div>`;
+    div.innerHTML = renderCardInner(t.card);
     zone.appendChild(div);
   });
 }
@@ -1162,7 +1267,7 @@ function openRecap() {
   lastTrick.forEach(t => {
     const item = document.createElement('div');
     item.className = `recap-item ${t.player===lastTrickWinner?'winner':''}`;
-    item.innerHTML = `<div style="font-size:11px;font-weight:700;">${NAMES[t.player]}</div><div class="card ${(t.card.s==='♥'||t.card.s==='♦')?'red':''} ${t.card.r==='10'?'ten':''}"><div>${t.card.r}</div><div class="center">${t.card.s}</div><div class="bot">${t.card.s}</div></div>`;
+    item.innerHTML = `<div style="font-size:11px;font-weight:700;">${NAMES[t.player]}</div><div class="card ${(t.card.s==='♥'||t.card.s==='♦')?'red':''} ${t.card.r==='10'?'ten':''}">${renderCardInner(t.card)}</div>`;
     grid.appendChild(item);
   });
   document.getElementById('recap-modal').style.display = 'flex';
@@ -1174,9 +1279,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('set-trump-rule').value = settings.trumpRule;
   document.getElementById('set-turn-timer').value = String(settings.turnTimer);
   document.getElementById('set-sfx').value = settings.sfx;
+  document.getElementById('set-bgm').value = settings.bgm;
   renderHistory();
 
-  // Google Login Button
   document.getElementById('btn-google-login').addEventListener('click', () => {
     if (window.fbGoogleLogin) window.fbGoogleLogin((user) => {
       playerName = user.displayName || 'Player';
@@ -1229,9 +1334,11 @@ document.addEventListener('DOMContentLoaded', () => {
       dehlaRule: document.getElementById('set-dehla-rule').value,
       trumpRule: document.getElementById('set-trump-rule').value,
       turnTimer: parseInt(document.getElementById('set-turn-timer').value, 10),
-      sfx: document.getElementById('set-sfx').value
+      sfx: document.getElementById('set-sfx').value,
+      bgm: document.getElementById('set-bgm').value
     };
     localStorage.setItem('dp_settings', JSON.stringify(settings));
+    if (settings.bgm === 'on') startBGM(); else stopBGM();
     showAlert('⚙️ Settings save ho gayi!');
     playSfx('dehla');
   });
