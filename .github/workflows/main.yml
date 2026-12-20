@@ -32,10 +32,7 @@ jobs:
         run: |
           if [ -f "icon.png" ]; then
             echo "Using uploaded icon.png"
-            for dir in android/app/src/main/res/mipmap-*; do
-              cp icon.png "$dir/ic_launcher.png"
-              cp icon.png "$dir/ic_launcher_round.png"
-            done
+            ICON_FILE="icon.png"
           else
             sudo apt-get update -y && sudo apt-get install -y imagemagick
             convert -size 512x512 xc:'#0f3d26' \
@@ -44,11 +41,18 @@ jobs:
               -gravity center -pointsize 130 -fill '#f5c542' -annotate +0-40 '10♠' \
               -gravity center -pointsize 52 -fill '#ffffff' -annotate +0+110 'DEHLA' \
               generated_icon.png
-            for dir in android/app/src/main/res/mipmap-*; do
-              cp generated_icon.png "$dir/ic_launcher.png"
-              cp generated_icon.png "$dir/ic_launcher_round.png"
-            done
+            ICON_FILE="generated_icon.png"
           fi
+
+          # Remove anydpi-v26 xml files so PNG icon works without duplicate resource error
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
+          for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
+            mkdir -p "$dir"
+            cp "$ICON_FILE" "$dir/ic_launcher.png"
+            cp "$ICON_FILE" "$dir/ic_launcher_round.png"
+            cp "$ICON_FILE" "$dir/ic_launcher_foreground.png"
+          done
 
       - name: Add Mic Permission & Dynamic Screenshot Bridge
         run: |
