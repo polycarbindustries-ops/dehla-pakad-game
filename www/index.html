@@ -14,22 +14,17 @@
     --card-w: 58px;
     --card-h: 84px;
   }
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; font-family: system-ui, -apple-system, sans-serif;
     background: var(--dark); color: #fff; overflow: hidden; height: 100vh;
     display: flex; flex-direction: column;
   }
-
-  /* Alert Banner for Anti-Cheat */
   #alert-banner {
     display: none; background: var(--danger); color: #fff;
     text-align: center; padding: 8px 12px; font-weight: 700;
-    font-size: 13px; z-index: 999; animation: pulse 1s infinite;
+    font-size: 13px; z-index: 999;
   }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
-
-  /* Lobby Screen */
   #lobby {
     flex: 1; display: flex; flex-direction: column; align-items: center;
     justify-content: center; padding: 20px; background: radial-gradient(circle, #1a6b41, #0b2919);
@@ -47,16 +42,15 @@
     background: #0d331f; color: #fff; font-size: 15px; outline: none;
   }
   .btn {
-    width: 100%; padding: 12px; margin-top: 16px; border: none; border-radius: 12px;
+    width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 12px;
     background: linear-gradient(135deg, #f5c542, #d49b1a); color: #1b1300;
-    font-size: 16px; font-weight: 800; cursor: pointer;
+    font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation;
   }
+  .btn:active { transform: scale(0.98); opacity: 0.9; }
   .info-box {
     margin-top: 12px; font-size: 12px; background: rgba(255,255,255,0.08);
     padding: 10px; border-radius: 8px; line-height: 1.5; color: #e6f5ec;
   }
-
-  /* Game Table */
   #game { display: none; flex: 1; flex-direction: column; background: radial-gradient(circle, var(--felt), var(--bg)); position: relative; }
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
@@ -65,69 +59,58 @@
   .badge { background: rgba(245,197,66,0.2); border: 1px solid var(--gold); color: var(--gold); padding: 4px 8px; border-radius: 99px; font-weight: 700; }
   .voice-btn {
     background: #1b5e20; border: 1px solid #66bb6a; color: #fff;
-    padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .voice-btn.muted { background: #b71c1c; border-color: #ef5350; }
-
   .score-strip {
     display: flex; justify-content: space-around; padding: 6px 8px;
     background: rgba(0,0,0,0.25); font-size: 12px;
   }
-
-  .table-area {
-    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
-  }
+  .table-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; }
   .player-tag {
     position: absolute; background: rgba(0,0,0,0.55); padding: 5px 10px;
     border-radius: 10px; font-size: 11px; text-align: center; border: 1px solid rgba(255,255,255,0.2);
   }
-  .player-tag.active { border-color: var(--gold); box-shadow: 0 0 10px rgba(245,197,66,0.6); }
   #p-top { top: 10px; left: 50%; transform: translateX(-50%); }
   #p-left { left: 8px; top: 45%; transform: translateY(-50%); }
   #p-right { right: 8px; top: 45%; transform: translateY(-50%); }
-
   .trick-zone {
     width: 210px; height: 150px; border: 2px dashed rgba(255,255,255,0.25);
     border-radius: 18px; position: relative; display: flex; align-items: center; justify-content: center;
   }
-  .trick-card { position: absolute; transition: 0.2s; }
+  .trick-card { position: absolute; }
   .tc-0 { bottom: 6px; }
   .tc-1 { right: 14px; }
   .tc-2 { top: 6px; }
   .tc-3 { left: 14px; }
-
-  /* Hand & Cards */
   .hand-area {
     background: rgba(0,0,0,0.35); padding: 10px 6px 14px;
     display: flex; flex-direction: column; align-items: center;
   }
   #status-text { font-size: 13px; color: var(--gold); margin-bottom: 8px; font-weight: 600; text-align: center; }
   .hand {
-    display: flex; justify-content: center; flex-wrap: nowrap;
-    overflow-x: auto; width: 100%; padding: 4px 8px; gap: 4px;
+    display: flex; justify-content: flex-start; flex-wrap: nowrap;
+    overflow-x: auto; width: 100%; padding: 4px 8px; gap: 6px;
   }
   .card {
     width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
     background: #fff; color: #111; border-radius: 8px; padding: 4px;
     display: flex; flex-direction: column; justify-content: space-between;
     font-weight: 800; font-size: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-    cursor: pointer; transition: transform 0.15s;
+    cursor: pointer; touch-action: manipulation;
   }
   .card.red { color: #d32f2f; }
   .card.ten { border: 2px solid var(--gold); background: #fffbe6; }
-  .card:active { transform: translateY(-10px); }
   .card .center { text-align: center; font-size: 24px; line-height: 1; }
   .card .bot { text-align: right; font-size: 12px; }
-
-  /* Trump Selector Modal */
   .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
     display: none; align-items: center; justify-content: center; z-index: 500; padding: 20px;
   }
   .suit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .suit-btn {
     padding: 16px; font-size: 22px; border-radius: 12px; border: 1px solid var(--gold);
-    background: #0d331f; color: #fff; font-weight: 800; cursor: pointer;
+    background: #0d331f; color: #fff; font-weight: 800; cursor: pointer; touch-action: manipulation;
   }
 </style>
 </head>
@@ -135,7 +118,6 @@
 
 <div id="alert-banner"></div>
 
-<!-- LOBBY -->
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
@@ -160,20 +142,19 @@
       🎙️ Live Voice Chat toggle upar milega (mute/unmute).
     </div>
 
-    <button class="btn" onclick="startGame()">Game Shuru Karein</button>
+    <button type="button" class="btn" id="start-btn">Game Shuru Karein</button>
   </div>
 </div>
 
-<!-- GAME TABLE -->
 <div id="game">
   <div class="topbar">
-    <span class="badge">Room: <span id="lbl-room"></span> | Pot: <span id="lbl-pot"></span></span>
+    <span class="badge">Room: <span id="lbl-room">DP-108</span> | Pot: <span id="lbl-pot">100</span></span>
     <span class="badge" id="lbl-trump">Trump: ?</span>
-    <button class="voice-btn" id="voice-btn" onclick="toggleVoice()">🎙️ Mic ON</button>
+    <button type="button" class="voice-btn" id="voice-btn">🎙️ Mic ON</button>
   </div>
 
   <div class="score-strip">
-    <div>👥 Team A (Aap): <b id="sc-a">0</b> Dehle (<span id="hd-a">0</span> Haath)</div>
+    <div>👥 Team A: <b id="sc-a">0</b> Dehle (<span id="hd-a">0</span> Haath)</div>
     <div>⚔️ Team B: <b id="sc-b">0</b> Dehle (<span id="hd-b">0</span> Haath)</div>
     <div>💰 Coins: <b id="lbl-coins">500</b></div>
   </div>
@@ -191,26 +172,24 @@
   </div>
 </div>
 
-<!-- TRUMP MODAL -->
 <div class="modal" id="trump-modal">
   <div class="panel" style="text-align:center;">
     <h2>🃏 Trump (Hukum) Chunein</h2>
     <div class="sub">Shuru ke 5 patte dekh kar apna Hukum select karein</div>
     <div class="suit-grid">
-      <button class="suit-btn" onclick="setTrump('♠')">♠ Hukum</button>
-      <button class="suit-btn" style="color:#ff6b6b" onclick="setTrump('♥')">♥ Paan</button>
-      <button class="suit-btn" style="color:#ff6b6b" onclick="setTrump('♦')">♦ Eent</button>
-      <button class="suit-btn" onclick="setTrump('♣')">♣ Chidi</button>
+      <button type="button" class="suit-btn" data-suit="♠">♠ Hukum</button>
+      <button type="button" class="suit-btn" data-suit="♥" style="color:#ff6b6b">♥ Paan</button>
+      <button type="button" class="suit-btn" data-suit="♦" style="color:#ff6b6b">♦ Eent</button>
+      <button type="button" class="suit-btn" data-suit="♣">♣ Chidi</button>
     </div>
   </div>
 </div>
 
-<!-- RESULT MODAL -->
 <div class="modal" id="result-modal">
   <div class="panel" style="text-align:center;">
     <h2 id="res-title">Round Khatam!</h2>
     <p id="res-desc" style="font-size:14px; line-height:1.6;"></p>
-    <button class="btn" onclick="nextRound()">Agla Round Khelein</button>
+    <button type="button" class="btn" id="next-round-btn">Agla Round Khelein</button>
   </div>
 </div>
 
@@ -223,51 +202,46 @@ let playerName = 'Player 1';
 let coins = 500;
 let pot = 100;
 let deck = [];
-let hands = [[],[],[],[]]; // 0=You, 1=Right(B), 2=Top(A), 3=Left(B)
+let hands = [[],[],[],[]];
 let trump = null;
 let trick = [];
 let turn = 0;
 let leadSuit = null;
-let dehle = [0, 0]; // [Team A, Team B]
+let dehle = [0, 0];
 let haath = [0, 0];
 let micOn = true;
 let audioStream = null;
 
-// Anti-Cheat: Detect background / tab switch / call
+function showAlert(msg) {
+  const b = document.getElementById('alert-banner');
+  if (!b) return;
+  b.textContent = msg;
+  b.style.display = 'block';
+  setTimeout(() => { b.style.display = 'none'; }, 4000);
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
+  if (document.hidden && document.getElementById('game').style.display === 'flex') {
     showAlert(`⚠️ ${playerName} app se bahar gaye (ya call par hain)!`);
   }
 });
-window.addEventListener('blur', () => {
-  if (document.getElementById('game').style.display === 'flex') {
-    showAlert(`⚠️ ${playerName} ne screen switch ki!`);
-  }
-});
-function showAlert(msg) {
-  const b = document.getElementById('alert-banner');
-  b.textContent = msg;
-  b.style.display = 'block';
-  setTimeout(() => b.style.display = 'none', 4500);
-}
 
-// Voice Chat Mic Toggle (Real mic permission check)
 async function toggleVoice() {
   const btn = document.getElementById('voice-btn');
   if (!micOn) {
     try {
-      if (!audioStream && navigator.mediaDevices) {
+      if (!audioStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       }
-      if (audioStream) audioStream.getAudioTracks().forEach(t => t.enabled = true);
+      if (audioStream) audioStream.getAudioTracks().forEach(t => { t.enabled = true; });
       micOn = true;
       btn.textContent = '🎙️ Mic ON';
       btn.classList.remove('muted');
     } catch (e) {
-      alert('Mic permission allow karein voice chat ke liye.');
+      showAlert('Mic permission allow karein voice chat ke liye.');
     }
   } else {
-    if (audioStream) audioStream.getAudioTracks().forEach(t => t.enabled = false);
+    if (audioStream) audioStream.getAudioTracks().forEach(t => { t.enabled = false; });
     micOn = false;
     btn.textContent = '🔇 Muted';
     btn.classList.add('muted');
@@ -275,15 +249,19 @@ async function toggleVoice() {
 }
 
 function startGame() {
-  playerName = document.getElementById('player-name').value.trim() || 'Player 1';
-  const room = document.getElementById('room-code').value.trim() || 'DP-108';
-  pot = parseInt(document.getElementById('pot-select').value, 10);
+  try {
+    playerName = document.getElementById('player-name').value.trim() || 'Player 1';
+    const room = document.getElementById('room-code').value.trim() || 'DP-108';
+    pot = parseInt(document.getElementById('pot-select').value, 10) || 100;
 
-  document.getElementById('lbl-room').textContent = room;
-  document.getElementById('lbl-pot').textContent = pot;
-  document.getElementById('lobby').style.display = 'none';
-  document.getElementById('game').style.display = 'flex';
-  nextRound();
+    document.getElementById('lbl-room').textContent = room;
+    document.getElementById('lbl-pot').textContent = pot;
+    document.getElementById('lobby').style.display = 'none';
+    document.getElementById('game').style.display = 'flex';
+    nextRound();
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
 }
 
 function createDeck() {
@@ -307,10 +285,7 @@ function nextRound() {
   haath = [0, 0];
   turn = 0;
 
-  // Step 1: Deal 5 cards each for Trump selection
-  for (let p = 0; p < 4; p++) {
-    hands[p] = deck.splice(0, 5);
-  }
+  for (let p = 0; p < 4; p++) hands[p] = deck.splice(0, 5);
   updateScoreUI();
   renderHand();
   document.getElementById('lbl-trump').textContent = 'Trump: ?';
@@ -322,8 +297,6 @@ function setTrump(suit) {
   trump = suit;
   document.getElementById('trump-modal').style.display = 'none';
   document.getElementById('lbl-trump').textContent = `Trump: ${suit}`;
-
-  // Step 2: Deal remaining 8 cards each
   for (let p = 0; p < 4; p++) {
     hands[p].push(...deck.splice(0, 8));
     hands[p].sort((a,b) => a.s === b.s ? RANK_VAL[b.r] - RANK_VAL[a.r] : a.s.localeCompare(b.s));
@@ -340,7 +313,7 @@ function renderHand() {
     const isRed = (c.s === '♥' || c.s === '♦');
     div.className = `card ${isRed ? 'red' : ''} ${c.r === '10' ? 'ten' : ''}`;
     div.innerHTML = `<div>${c.r}</div><div class="center">${c.s}</div><div class="bot">${c.s}</div>`;
-    div.onclick = () => playCard(0, idx);
+    div.addEventListener('click', () => playCard(0, idx));
     el.appendChild(div);
   });
 }
@@ -348,16 +321,12 @@ function renderHand() {
 function playCard(player, idx) {
   if (!trump || turn !== player || trick.length >= 4) return;
   const card = hands[player][idx];
-
-  // Follow suit rule
   if (player === 0 && leadSuit && card.s !== leadSuit) {
-    const hasLead = hands[0].some(c => c.s === leadSuit);
-    if (hasLead) {
-      alert(`Pehle ${leadSuit} suit ka patta chalna zaroori hai!`);
+    if (hands[0].some(c => c.s === leadSuit)) {
+      showAlert(`Pehle ${leadSuit} suit ka patta chalna zaroori hai!`);
       return;
     }
   }
-
   hands[player].splice(idx, 1);
   if (!leadSuit) leadSuit = card.s;
   trick.push({ player, card });
@@ -365,14 +334,11 @@ function playCard(player, idx) {
   if (player === 0) renderHand();
 
   if (trick.length === 4) {
-    setTimeout(resolveTrick, 900);
+    setTimeout(resolveTrick, 800);
   } else {
     turn = (turn + 1) % 4;
-    if (turn !== 0) {
-      setTimeout(aiPlay, 450);
-    } else {
-      document.getElementById('status-text').textContent = 'Aapki baari hai!';
-    }
+    if (turn !== 0) setTimeout(aiPlay, 400);
+    else document.getElementById('status-text').textContent = 'Aapki baari hai!';
   }
 }
 
@@ -403,10 +369,69 @@ function cardPower(c) {
 
 function resolveTrick() {
   let win = trick[0];
-  for (const t of trick) {
-    if (cardPower(t.card) > cardPower(win.card)) win = t;
-  }
+  for (const t of trick) if (cardPower(t.card) > cardPower(win.card)) win = t;
   const winTeam = (win.player === 0 || win.player === 2) ? 0 : 1;
   haath[winTeam]++;
   const tensWon = trick.filter(t => t.card.r === '10').length;
-  dehle[winTeam] += tensWon
+  dehle[winTeam] += tensWon;
+  trick = []; leadSuit = null;
+  renderTrick(); updateScoreUI();
+  if (hands[0].length === 0) { finishRound(); return; }
+  turn = win.player;
+  if (turn === 0) {
+    document.getElementById('status-text').textContent = tensWon ? `Badhiya! Aapne ${tensWon} Dehla pakda!` : 'Aapki baari hai!';
+  } else {
+    document.getElementById('status-text').textContent = `Player ${turn + 1} ki baari...`;
+    setTimeout(aiPlay, 500);
+  }
+}
+
+function finishRound() {
+  const dehlaVal = pot / 4;
+  const myD = dehle[0], oppD = dehle[1];
+  let title = '', desc = '', delta = 0;
+  if (myD === 4) {
+    delta = pot / 2; title = '🎉 KOT! Team A Jeet Gayi!';
+    desc = `4 Dehle! Poora Pot (${pot} coins) Team A mein divide (+${delta} aapko).`;
+  } else if (myD === 3) {
+    delta = dehlaVal / 2; title = '🏆 Team A Jeet Gayi (3 Dehle)';
+    desc = `Haarne wali team ne ${dehlaVal} coins diye (+${delta} aapko).`;
+  } else if (oppD === 4) {
+    delta = -(pot / 4); title = '😢 Team B ne KOT kar diya!';
+    desc = `Aapka entry ${pot / 4} coins minus hua.`;
+  } else if (oppD === 3) {
+    delta = -(dehlaVal / 2); title = 'Team B Jeet Gayi (3 Dehle)';
+    desc = `Aapke -${dehlaVal / 2} coins Team B ko gaye.`;
+  } else if (haath[0] >= 7) {
+    delta = dehlaVal / 2; title = '2-2 Tie! Team A Jeeti (Zyada Haath)';
+    desc = `Team A ke ${haath[0]} haath the (+${delta} aapko).`;
+  } else {
+    delta = -(dehlaVal / 2); title = '2-2 Tie! Team B Jeeti (Zyada Haath)';
+    desc = `Team B ke ${haath[1]} haath the (-${dehlaVal / 2} coins).`;
+  }
+  coins += delta; updateScoreUI();
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-desc').innerHTML = desc;
+  document.getElementById('result-modal').style.display = 'flex';
+}
+
+function updateScoreUI() {
+  document.getElementById('sc-a').textContent = dehle[0];
+  document.getElementById('sc-b').textContent = dehle[1];
+  document.getElementById('hd-a').textContent = haath[0];
+  document.getElementById('hd-b').textContent = haath[1];
+  document.getElementById('lbl-coins').textContent = coins;
+}
+
+// Bind all buttons safely
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('start-btn').addEventListener('click', startGame);
+  document.getElementById('voice-btn').addEventListener('click', toggleVoice);
+  document.getElementById('next-round-btn').addEventListener('click', nextRound);
+  document.querySelectorAll('.suit-btn').forEach(btn => {
+    btn.addEventListener('click', () => setTrump(btn.getAttribute('data-suit')));
+  });
+});
+</script>
+</body>
+</html>
