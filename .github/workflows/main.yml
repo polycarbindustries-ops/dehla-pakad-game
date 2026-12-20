@@ -28,6 +28,28 @@ jobs:
           npm install
           npx cap add android || true
 
+      - name: Generate / Apply Custom App Icon
+        run: |
+          if [ -f "icon.png" ]; then
+            echo "Using uploaded icon.png"
+            for dir in android/app/src/main/res/mipmap-*; do
+              cp icon.png "$dir/ic_launcher.png"
+              cp icon.png "$dir/ic_launcher_round.png"
+            done
+          else
+            sudo apt-get update -y && sudo apt-get install -y imagemagick
+            convert -size 512x512 xc:'#0f3d26' \
+              -fill '#f5c542' -draw 'roundrectangle 24,24 488,488 90,90' \
+              -fill '#165b37' -draw 'roundrectangle 44,44 468,468 75,75' \
+              -gravity center -pointsize 130 -fill '#f5c542' -annotate +0-40 '10♠' \
+              -gravity center -pointsize 52 -fill '#ffffff' -annotate +0+110 'DEHLA' \
+              generated_icon.png
+            for dir in android/app/src/main/res/mipmap-*; do
+              cp generated_icon.png "$dir/ic_launcher.png"
+              cp generated_icon.png "$dir/ic_launcher_round.png"
+            done
+          fi
+
       - name: Add Mic Permission & Dynamic Screenshot Bridge
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
