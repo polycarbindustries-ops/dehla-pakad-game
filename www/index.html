@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Dehla Pakad - Online Friends Edition</title>
+<title>Dehla Pakad - Phase 2 Online</title>
 <style>
   :root {
     --bg: #0f3d26;
@@ -79,9 +79,7 @@
   .small-btn.red { background: #c62828; color: #fff; }
   .small-btn.green { background: #2e7d32; color: #fff; }
 
-  .team-box {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
-  }
+  .team-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .team-col {
     background: rgba(0,0,0,0.35); border: 1px solid rgba(245,197,66,0.35);
     border-radius: 10px; padding: 8px; font-size: 11px;
@@ -192,6 +190,11 @@
     border-top: 1px solid rgba(245,197,66,0.25);
   }
   #status-text { font-size: 12px; color: var(--gold); margin-bottom: 6px; font-weight: 700; text-align: center; }
+  #coplay-bar {
+    display: none; width: 100%; justify-content: space-between; align-items: center;
+    background: rgba(21,101,192,0.85); padding: 5px 10px; border-radius: 8px;
+    margin-bottom: 6px; font-size: 11px; font-weight: 700;
+  }
   .hand { display: flex; justify-content: flex-start; overflow-x: auto; width: 100%; padding: 6px 8px; gap: 5px; }
   .card {
     width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
@@ -220,12 +223,13 @@
 <body>
 
 <div id="alert-banner"></div>
+<div id="remote-audios" style="display:none;"></div>
 
 <!-- 1. MAIN LOBBY -->
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub">Worldwide Online • Team-Up • Spectator Co-Play</div>
+    <div class="sub">Phase 2 • Real-Time Sync • WebRTC Voice</div>
 
     <div class="nav-tabs">
       <div class="nav-tab active" data-tab="tab-play">🎮 Play</div>
@@ -234,7 +238,6 @@
       <div class="nav-tab" data-tab="tab-history">📊 History</div>
     </div>
 
-    <!-- TAB 1: PLAY -->
     <div id="tab-play">
       <label>Aapka Naam (Profile)</label>
       <input id="player-name" type="text" maxlength="15" value="Player 1" />
@@ -246,8 +249,8 @@
       </div>
 
       <div id="box-create" style="display:none; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px;">
-        <label>Custom Room Name (e.g. XYZ / Raipur)</label>
-        <input id="create-room-name" type="text" placeholder="Room name..." value="XYZ" />
+        <label>Custom Room Name</label>
+        <input id="create-room-name" type="text" placeholder="e.g. XYZ" value="XYZ" />
         <label>Starting Coins (Har player ko)</label>
         <select id="create-start-coins">
           <option value="500">500 Coins</option>
@@ -269,26 +272,23 @@
       </div>
     </div>
 
-    <!-- TAB 2: WORLDWIDE ONLINE PLAYERS -->
     <div id="tab-online" style="display:none;">
       <div style="font-size:12px; color:#b8e0c9; margin-bottom:6px;">
-        Duniya bhar ke online players—kisi ko bhi apne room mein invite karein!
+        Live online players—kisi ko bhi invite bhejein!
       </div>
-      <div id="worldwide-list"><div class="list-item"><span style="color:#bbb;">Connecting to Firebase...</span></div></div>
+      <div id="worldwide-list"><div class="list-item"><span style="color:#bbb;">Connecting...</span></div></div>
     </div>
 
-    <!-- TAB 3: FRIENDS -->
     <div id="tab-friends" style="display:none;">
-      <label>Friend Request Bhejein (Player Name)</label>
+      <label>Friend Add Karein (Player Name)</label>
       <div style="display:flex; gap:6px;">
         <input id="friend-search-name" type="text" placeholder="Exact naam..." />
-        <button type="button" class="small-btn" id="btn-send-req">Send</button>
+        <button type="button" class="small-btn" id="btn-send-req">Add</button>
       </div>
       <div style="margin-top:10px; font-size:12px; color:var(--gold); font-weight:700;">Friends List</div>
       <div id="friends-list"><div class="list-item"><span style="color:#bbb;">Abhi koi friend nahi hai.</span></div></div>
     </div>
 
-    <!-- TAB 4: HISTORY LEDGER -->
     <div id="tab-history" style="display:none;">
       <div style="font-size:11px; color:#69f0ae; text-align:center; margin-bottom:6px;">
         📸 Screenshot is screen par ALLOWED hai!
@@ -298,11 +298,11 @@
   </div>
 </div>
 
-<!-- 2. EMPTY PERSONAL WAITING ROOM (NO BOTS!) -->
+<!-- 2. WAITING ROOM -->
 <div id="waiting-room">
   <div class="panel">
     <h1>🏠 Room: <span id="wr-room-name">XYZ</span></h1>
-    <div class="sub">Starting: <b id="wr-coins">500</b> Coins • Pot: <b id="wr-pot">100</b> • Host: <span id="wr-host">—</span></div>
+    <div class="sub">Coins: <b id="wr-coins">500</b> • Pot: <b id="wr-pot">100</b> • Host: <span id="wr-host">—</span></div>
 
     <div class="team-box">
       <div class="team-col">
@@ -316,7 +316,7 @@
     </div>
 
     <div style="margin-top:12px; font-size:12px; color:var(--gold); font-weight:700;">
-      Room Mein Maujood Players / Spectators
+      Room Players & Spectators
     </div>
     <div id="wr-players-list"></div>
 
@@ -383,12 +383,16 @@
   </div>
 
   <div class="hand-area">
+    <div id="coplay-bar">
+      <span id="coplay-text">Co-Player Active</span>
+      <button type="button" class="small-btn red" id="btn-remove-coplay">Remove</button>
+    </div>
     <div id="status-text">Pehle 5-5 patte bant rahe hain...</div>
     <div class="hand" id="my-hand"></div>
   </div>
 </div>
 
-<!-- BGMI-STYLE SPEAKER VOLUME MODAL -->
+<!-- BGMI SPEAKER VOLUME MODAL -->
 <div class="modal" id="vol-modal">
   <div class="panel" style="text-align:center;">
     <h3 style="margin:0 0 8px;color:var(--gold);">🔊 <span id="vol-name">Player</span> Volume</h3>
@@ -398,7 +402,7 @@
   </div>
 </div>
 
-<!-- LAST CHAAL RECAP MODAL -->
+<!-- RECAP MODAL -->
 <div class="modal" id="recap-modal">
   <div class="panel" style="text-align:center;">
     <h2 style="margin:0 0 4px;color:var(--gold);">🕒 Last Chaal Recap</h2>
@@ -419,7 +423,7 @@
   </div>
 </div>
 
-<!-- FIREBASE SDK -->
+<!-- FIREBASE + WEBRTC VOICE -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -442,6 +446,7 @@
 
   const safe = (s) => (s || 'Player').replace(/[.#$\[\]\/]/g, '_');
 
+  // Dynamic Screenshot Toggle
   window.setSecureScreen = (secure) => {
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.setSecureScreen === 'function') {
@@ -450,46 +455,33 @@
     } catch (e) {}
   };
 
+  // Presence & Online List
   window.fbSetPresence = (name) => {
     if (!db || !name) return;
     const pRef = ref(db, `players/${safe(name)}`);
     set(pRef, { name, online: true, lastSeen: Date.now() });
     onDisconnect(pRef).update({ online: false, lastSeen: Date.now() });
   };
+  window.fbWatchOnline = (cb) => { if (db) onValue(ref(db, 'players'), (s) => cb(s.val() || {})); };
 
-  window.fbWatchOnline = (cb) => {
-    if (!db) return;
-    onValue(ref(db, 'players'), (snap) => cb(snap.val() || {}));
-  };
+  // Invites
+  window.fbSendInvite = (from, to, room) => { if (db) push(ref(db, `invites/${safe(to)}`), { from, room, ts: Date.now() }); };
+  window.fbWatchInvites = (me, cb) => { if (db) onValue(ref(db, `invites/${safe(me)}`), (s) => cb(s.val() || {})); };
+  window.fbClearInvite = (me, key) => { if (db) remove(ref(db, `invites/${safe(me)}/${key}`)); };
 
-  window.fbSendInvite = (fromName, toName, roomName) => {
+  // Room Management
+  window.fbCreateRoom = (room, host, sCoins, potVal) => {
     if (!db) return;
-    push(ref(db, `invites/${safe(toName)}`), { from: fromName, room: roomName, ts: Date.now() });
-  };
-
-  window.fbWatchInvites = (myName, cb) => {
-    if (!db) return;
-    onValue(ref(db, `invites/${safe(myName)}`), (snap) => cb(snap.val() || {}));
-  };
-
-  window.fbClearInvite = (myName, key) => {
-    if (!db) return;
-    remove(ref(db, `invites/${safe(myName)}/${key}`));
-  };
-
-  window.fbCreateRoom = (roomName, hostName, sCoins, potVal) => {
-    if (!db) return;
-    const rKey = roomName.trim().toUpperCase();
+    const rKey = room.trim().toUpperCase();
     set(ref(db, `rooms/${rKey}`), {
-      roomName: rKey, host: hostName, startCoins: sCoins, pot: potVal, status: 'waiting',
-      players: { [safe(hostName)]: { name: hostName, team: 'A', role: 'player', online: true } },
+      roomName: rKey, host, startCoins: sCoins, pot: potVal, status: 'waiting',
+      players: { [safe(host)]: { name: host, team: 'A', role: 'player', online: true } },
       createdAt: Date.now()
     });
   };
-
-  window.fbJoinRoom = (roomName, pName, cb) => {
+  window.fbJoinRoom = (room, pName, cb) => {
     if (!db) { cb(null); return; }
-    const rKey = roomName.trim().toUpperCase();
+    const rKey = room.trim().toUpperCase();
     onValue(ref(db, `rooms/${rKey}`), (snap) => {
       const val = snap.val();
       if (!val) { cb(null); return; }
@@ -500,40 +492,115 @@
       cb(val);
     }, { onlyOnce: true });
   };
+  window.fbWatchRoom = (room, cb) => { if (db) onValue(ref(db, `rooms/${room.trim().toUpperCase()}`), (s) => cb(s.val())); };
+  window.fbSetTeam = (room, pName, team) => { if (db) update(ref(db, `rooms/${room.trim().toUpperCase()}/players/${safe(pName)}`), { team, role: 'player' }); };
+  window.fbLeaveRoom = (room, pName) => { if (db) remove(ref(db, `rooms/${room.trim().toUpperCase()}/players/${safe(pName)}`)); };
 
-  window.fbWatchRoom = (roomName, cb) => {
+  // REAL-TIME GAME STATE SYNC
+  window.fbPushGameState = (room, state) => {
+    if (!db || !room || room === 'AI-BOT') return;
+    set(ref(db, `rooms/${room.trim().toUpperCase()}/game`), state);
+  };
+  window.fbWatchGameState = (room, cb) => {
+    if (!db || !room || room === 'AI-BOT') return;
+    onValue(ref(db, `rooms/${room.trim().toUpperCase()}/game`), (s) => {
+      const v = s.val();
+      if (v) cb(v);
+    });
+  };
+  window.fbStartRoomMatch = (room, initialState) => {
     if (!db) return;
-    const rKey = roomName.trim().toUpperCase();
-    onValue(ref(db, `rooms/${rKey}`), (snap) => cb(snap.val()));
+    const rKey = room.trim().toUpperCase();
+    update(ref(db, `rooms/${rKey}`), { status: 'playing', game: initialState });
   };
 
-  window.fbSetTeam = (roomName, pName, team) => {
+  // Co-Play (Spectator Hand Share)
+  window.fbRequestCoPlay = (room, specName, targetSeat) => {
     if (!db) return;
-    const rKey = roomName.trim().toUpperCase();
-    update(ref(db, `rooms/${rKey}/players/${safe(pName)}`), { team, role: 'player' });
+    push(ref(db, `rooms/${room.trim().toUpperCase()}/coPlayReqs`), { from: specName, seat: targetSeat, ts: Date.now() });
+  };
+  window.fbSetCoPlayer = (room, seat, specName) => {
+    if (!db) return;
+    update(ref(db, `rooms/${room.trim().toUpperCase()}/coPlayers`), { [seat]: specName || null });
+  };
+  window.fbSaveHistory = (entry) => { if (db) push(ref(db, 'history'), entry); };
+
+  // REAL GROUP VOICE CHAT (WebRTC Mesh via Firebase Signaling)
+  const peers = {};
+  let localStream = null;
+  const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+  window.startWebRTCVoice = async (room, myName) => {
+    if (!db || !room || room === 'AI-BOT') return;
+    try {
+      if (!localStream) localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) { console.log("Mic denied:", e); return; }
+
+    const rKey = room.trim().toUpperCase();
+    const myKey = safe(myName);
+    const sigRef = ref(db, `rooms/${rKey}/rtc/${myKey}`);
+
+    onValue(sigRef, async (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      for (const [fromKey, msg] of Object.entries(data)) {
+        if (fromKey === myKey) continue;
+        if (msg.offer) {
+          const pc = createPeer(rKey, myKey, fromKey);
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.offer));
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          set(ref(db, `rooms/${rKey}/rtc/${fromKey}/${myKey}/answer`), { type: ans.type, sdp: ans.sdp });
+          remove(ref(db, `rooms/${rKey}/rtc/${myKey}/${fromKey}/offer`));
+        } else if (msg.answer && peers[fromKey]) {
+          await peers[fromKey].setRemoteDescription(new RTCSessionDescription(msg.answer));
+          remove(ref(db, `rooms/${rKey}/rtc/${myKey}/${fromKey}/answer`));
+        } else if (msg.ice && peers[fromKey]) {
+          try { await peers[fromKey].addIceCandidate(new RTCIceCandidate(msg.ice)); } catch (e) {}
+        }
+      }
+    });
+
+    // Offer to existing room members
+    onValue(ref(db, `rooms/${rKey}/players`), (snap) => {
+      const players = snap.val() || {};
+      Object.keys(players).forEach(async (pk) => {
+        if (pk === myKey || peers[pk] || myKey > pk) return;
+        const pc = createPeer(rKey, myKey, pk);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        set(ref(db, `rooms/${rKey}/rtc/${pk}/${myKey}/offer`), { type: offer.type, sdp: offer.sdp });
+      });
+    }, { onlyOnce: true });
   };
 
-  window.fbLeaveRoom = (roomName, pName) => {
-    if (!db) return;
-    const rKey = roomName.trim().toUpperCase();
-    remove(ref(db, `rooms/${rKey}/players/${safe(pName)}`));
-  };
+  function createPeer(rKey, myKey, remoteKey) {
+    if (peers[remoteKey]) return peers[remoteKey];
+    const pc = new RTCPeerConnection(rtcConfig);
+    peers[remoteKey] = pc;
+    if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.onicecandidate = (e) => {
+      if (e.candidate) set(ref(db, `rooms/${rKey}/rtc/${remoteKey}/${myKey}/ice`), e.candidate.toJSON());
+    };
+    pc.ontrack = (e) => {
+      let aud = document.getElementById(`aud-${remoteKey}`);
+      if (!aud) {
+        aud = document.createElement('audio');
+        aud.id = `aud-${remoteKey}`;
+        aud.autoplay = true;
+        document.getElementById('remote-audios').appendChild(aud);
+      }
+      aud.srcObject = e.streams[0];
+    };
+    return pc;
+  }
 
-  window.fbSendTeamUpReq = (roomName, fromName, toName) => {
-    if (!db) return;
-    const rKey = roomName.trim().toUpperCase();
-    push(ref(db, `rooms/${rKey}/teamReqs/${safe(toName)}`), { from: fromName, ts: Date.now() });
+  window.toggleLocalMic = (on) => {
+    if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = on; });
   };
-
-  window.fbStartRoomMatch = (roomName) => {
-    if (!db) return;
-    const rKey = roomName.trim().toUpperCase();
-    update(ref(db, `rooms/${rKey}`), { status: 'playing' });
-  };
-
-  window.fbSaveHistory = (entry) => {
-    if (!db) return;
-    push(ref(db, 'history'), entry);
+  window.setPeerVolume = (nameKey, volPercent) => {
+    const aud = document.getElementById(`aud-${safe(nameKey)}`);
+    if (aud) aud.volume = Math.max(0, Math.min(1, volPercent / 100));
   };
 </script>
 
@@ -543,16 +610,20 @@ const SUIT_NAMES = { '♠': 'Hukum', '♥': 'Paan', '♦': 'Eent', '♣': 'Chidi
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
 const SEAT_IDS = ['seat-bottom', 'seat-right', 'seat-top', 'seat-left'];
-const NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
+let NAMES = ['Player 1', 'Bot-Neha', 'Bot-Priya', 'Bot-Vikram'];
 const SEAT_VOL = [100, 100, 100, 100];
 let activeVolSeat = 1;
 
 let playerName = localStorage.getItem('dp_name') || 'Player 1';
+let isOnlineRoom = false;
+let mySeat = 0; // 0-3 for active players, -1 for spectator
+let coPlayerName = null;
 let coins = 500, startCoins = 500, pot = 100, currentRoom = 'AI-BOT';
+
 let deck = [], hands = [[],[],[],[]], trump = null, remainingDealt = false;
 let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = null;
 let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
-let haath = [0, 0], micOn = true, audioStream = null, holdTimer = null;
+let haath = [0, 0], micOn = true, holdTimer = null;
 
 let matchHistory = JSON.parse(localStorage.getItem('dp_history') || '[]');
 let friends = JSON.parse(localStorage.getItem('dp_friends') || '[]');
@@ -560,21 +631,17 @@ let friends = JSON.parse(localStorage.getItem('dp_friends') || '[]');
 function showAlert(msg) {
   const b = document.getElementById('alert-banner');
   b.textContent = msg; b.style.display = 'block';
-  setTimeout(() => { b.style.display = 'none'; }, 3600);
+  setTimeout(() => { b.style.display = 'none'; }, 3400);
 }
 
 function renderHistory() {
   const c = document.getElementById('history-container');
-  if (!matchHistory.length) {
-    c.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi match record nahi hai.</span></div>';
-    return;
-  }
+  if (!matchHistory.length) { c.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi match record nahi hai.</span></div>'; return; }
   let html = `<table class="history-table"><tr><th>Room</th><th>Result</th><th>Coins</th></tr>`;
   matchHistory.slice().reverse().slice(0, 15).forEach(h => {
     html += `<tr><td>${h.room}<br><span style="font-size:10px;color:#bbb;">${h.date}</span></td><td>${h.title}</td><td class="${h.delta>=0?'profit':'loss'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`;
   });
-  html += `</table>`;
-  c.innerHTML = html;
+  c.innerHTML = html + `</table>`;
 }
 
 function renderFriends() {
@@ -593,8 +660,66 @@ function goLobby() {
   renderHistory(); renderFriends();
 }
 
+function buildInitialGameState(roomPlayers) {
+  const d = createDeck();
+  const h = [[],[],[],[]];
+  for (let p = 0; p < 4; p++) h[p] = d.splice(0, 5);
+  const names = ['Player 1', 'Bot-Neha', 'Bot-Priya', 'Bot-Vikram'];
+  if (roomPlayers) {
+    const arr = Object.values(roomPlayers);
+    const tA = arr.filter(p => p.team === 'A').map(p => p.name);
+    const tB = arr.filter(p => p.team === 'B').map(p => p.name);
+    if (tA[0]) names[0] = tA[0];
+    if (tB[0]) names[1] = tB[0];
+    if (tA[1]) names[2] = tA[1];
+    if (tB[1]) names[3] = tB[1];
+  }
+  return {
+    names, deck: d, hands: h, trump: null, remainingDealt: false,
+    trick: [], lastTrick: null, lastTrickWinner: null, turn: 0, leadSuit: null,
+    dehleSuits: [[], []], pendingDehlaSuits: [], tablePileCards: [], pendingOwnerPlayer: null,
+    haath: [0, 0], finished: false
+  };
+}
+
+function applyGameState(st) {
+  if (!st) return;
+  NAMES = st.names || NAMES;
+  deck = st.deck || [];
+  hands = st.hands || [[],[],[],[]];
+  trump = st.trump || null;
+  remainingDealt = !!st.remainingDealt;
+  trick = st.trick || [];
+  lastTrick = st.lastTrick || null;
+  lastTrickWinner = st.lastTrickWinner !== undefined ? st.lastTrickWinner : null;
+  turn = st.turn || 0;
+  leadSuit = st.leadSuit || null;
+  dehleSuits = st.dehleSuits || [[], []];
+  pendingDehlaSuits = st.pendingDehlaSuits || [];
+  tablePileCards = st.tablePileCards || [];
+  pendingOwnerPlayer = st.pendingOwnerPlayer !== undefined ? st.pendingOwnerPlayer : null;
+  haath = st.haath || [0, 0];
+
+  const myIdx = NAMES.indexOf(playerName);
+  mySeat = myIdx !== -1 ? myIdx : -1;
+
+  document.getElementById('lbl-my-name').textContent = mySeat === -1 ? `👀 Spectator` : `${NAMES[mySeat]}`;
+  document.getElementById('recap-btn').disabled = !lastTrick;
+  updateTrumpDisplay(); renderTrick(); updateScoreUI(); highlightTurn(); renderHand();
+  if (st.finished) finishRound(true);
+}
+
+function syncOnline() {
+  if (!isOnlineRoom || !window.fbPushGameState) return;
+  window.fbPushGameState(currentRoom, {
+    names: NAMES, deck, hands, trump, remainingDealt, trick, lastTrick, lastTrickWinner,
+    turn, leadSuit, dehleSuits, pendingDehlaSuits, tablePileCards, pendingOwnerPlayer, haath, finished: false
+  });
+}
+
 function openWaitingRoom(roomName, sCoins, pVal) {
-  currentRoom = roomName.toUpperCase();
+  currentRoom = roomName.trim().toUpperCase();
+  isOnlineRoom = true;
   startCoins = sCoins; coins = sCoins; pot = pVal;
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('game').style.display = 'none';
@@ -606,46 +731,55 @@ function openWaitingRoom(roomName, sCoins, pVal) {
   if (window.fbWatchRoom) {
     window.fbWatchRoom(currentRoom, (room) => {
       if (!room) return;
+      window._lastRoomPlayers = room.players || {};
       document.getElementById('wr-host').textContent = room.host || '—';
-      const isHost = room.host === playerName;
-      document.getElementById('wr-start-btn').style.display = isHost ? 'block' : 'none';
+      document.getElementById('wr-start-btn').style.display = (room.host === playerName) ? 'block' : 'none';
 
       const players = Object.values(room.players || {});
       const teamA = players.filter(p => p.team === 'A');
       const teamB = players.filter(p => p.team === 'B');
       document.getElementById('wr-ta-cnt').textContent = teamA.length;
       document.getElementById('wr-tb-cnt').textContent = teamB.length;
-      document.getElementById('wr-team-a').innerHTML = teamA.length ? teamA.map(p => `<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
-      document.getElementById('wr-team-b').innerHTML = teamB.length ? teamB.map(p => `<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
+      document.getElementById('wr-team-a').innerHTML = teamA.length ? teamA.map(p=>`<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
+      document.getElementById('wr-team-b').innerHTML = teamB.length ? teamB.map(p=>`<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
 
       document.getElementById('wr-players-list').innerHTML = players.map(p => {
         const isMe = p.name === playerName;
         const badge = p.role === 'spectator' ? '👀 Spectator' : `Team ${p.team}`;
         const actions = isMe
-          ? `<button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">Join A</button>
-             <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">Join B</button>`
-          : `<button class="small-btn" onclick="window.fbSendTeamUpReq('${currentRoom}','${playerName}','${p.name}'); alert('Team Up request sent to ${p.name}!');">Team Up</button>
-             ${p.role==='spectator'?`<button class="small-btn green" onclick="alert('Join Hand request sent to ${p.name}!')">Share Hand</button>`:''}`;
+          ? `<button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">Team A</button>
+             <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">Team B</button>`
+          : `<button class="small-btn green" onclick="alert('Team request sent to ${p.name}!')">Team Up</button>`;
         return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> <span style="color:#bbb;">(${badge})</span></span><span style="display:flex;gap:4px;">${actions}</span></div>`;
       }).join('');
 
-      if (room.status === 'playing') {
-        enterGame(currentRoom, room.startCoins || 500, room.pot || 100);
+      if (room.status === 'playing' && document.getElementById('game').style.display !== 'flex') {
+        enterOnlineGame(room);
       }
     });
   }
 }
 
-function enterGame(roomLabel, sCoins, pVal) {
-  playerName = document.getElementById('player-name').value.trim() || playerName;
-  localStorage.setItem('dp_name', playerName);
-  NAMES[0] = playerName;
-  document.getElementById('lbl-my-name').textContent = `${playerName} (A)`;
-  currentRoom = roomLabel; startCoins = sCoins; coins = sCoins; pot = pVal;
-  document.getElementById('lbl-room').textContent = currentRoom;
-  document.getElementById('lbl-pot').textContent = pot;
+function enterOnlineGame(room) {
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('waiting-room').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  document.getElementById('lbl-room').textContent = currentRoom;
+  document.getElementById('lbl-pot').textContent = pot;
+  if (window.setSecureScreen) window.setSecureScreen(true);
+  if (window.startWebRTCVoice) window.startWebRTCVoice(currentRoom, playerName);
+  if (window.fbWatchGameState) window.fbWatchGameState(currentRoom, applyGameState);
+}
+
+function enterBotGame() {
+  isOnlineRoom = false; mySeat = 0; currentRoom = 'AI-BOT';
+  playerName = document.getElementById('player-name').value.trim() || 'Player 1';
+  localStorage.setItem('dp_name', playerName);
+  NAMES = [playerName, 'Neha', 'Priya', 'Vikram'];
+  document.getElementById('lbl-my-name').textContent = `${playerName} (A)`;
+  document.getElementById('lbl-room').textContent = 'AI-BOT';
+  document.getElementById('lbl-pot').textContent = 100;
+  document.getElementById('lobby').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
   if (window.setSecureScreen) window.setSecureScreen(true);
   nextRound();
@@ -683,12 +817,12 @@ function renderDehlaCorners() {
     ? arr.map(s => `<span class="mini-dehla ${(s==='♥'||s==='♦')?'red':''}">10${s}</span>`).join('')
     : '<span style="font-size:10px;color:#bbb;">0</span>';
 
-  document.getElementById('cnt-a-top').textContent = dehleSuits[0].length;
-  document.getElementById('cnt-a-bottom').textContent = dehleSuits[0].length;
-  document.getElementById('cnt-b-bottom').textContent = dehleSuits[1].length;
-  document.getElementById('dl-a-top').innerHTML = fmt(dehleSuits[0]);
-  document.getElementById('dl-a-bottom').innerHTML = fmt(dehleSuits[0]);
-  document.getElementById('dl-b-bottom').innerHTML = fmt(dehleSuits[1]);
+  document.getElementById('cnt-a-top').textContent = (dehleSuits[0] || []).length;
+  document.getElementById('cnt-a-bottom').textContent = (dehleSuits[0] || []).length;
+  document.getElementById('cnt-b-bottom').textContent = (dehleSuits[1] || []).length;
+  document.getElementById('dl-a-top').innerHTML = fmt(dehleSuits[0] || []);
+  document.getElementById('dl-a-bottom').innerHTML = fmt(dehleSuits[0] || []);
+  document.getElementById('dl-b-bottom').innerHTML = fmt(dehleSuits[1] || []);
 
   const pBox = document.getElementById('pending-box');
   if (pendingDehlaSuits.length > 0 && pendingOwnerPlayer !== null) {
@@ -701,43 +835,38 @@ function nextRound() {
   if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
   document.getElementById('result-modal').style.display = 'none';
   if (window.setSecureScreen) window.setSecureScreen(true);
-  deck = createDeck(); hands = [[],[],[],[]]; trump = null; remainingDealt = false;
-  trick = []; lastTrick = null; lastTrickWinner = null;
-  document.getElementById('recap-btn').disabled = true;
-  leadSuit = null; dehleSuits = [[], []]; pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
-  haath = [0, 0]; turn = 0;
-  for (let p = 0; p < 4; p++) { hands[p] = deck.splice(0, 5); sortHand(p); }
-  updateTrumpDisplay(); renderTrick(); updateScoreUI(); highlightTurn(); renderHand();
-  document.getElementById('status-text').textContent = '5-5 patte bat gaye! Aap pehli chaal chalen.';
-}
-
-function sortHand(p) { hands[p].sort((a,b) => a.s === b.s ? RANK_VAL[b.r] - RANK_VAL[a.r] : a.s.localeCompare(b.s)); }
-
-function dealRemainingCards(reason) {
-  if (remainingDealt || deck.length === 0) return;
-  remainingDealt = true;
-  for (let p = 0; p < 4; p++) { hands[p].push(...deck.splice(0, 8)); sortHand(p); }
-  renderHand(); showAlert(reason);
+  const st = buildInitialGameState(null);
+  st.names = NAMES;
+  applyGameState(st);
+  if (isOnlineRoom) syncOnline();
+  document.getElementById('status-text').textContent = '5-5 patte bat gaye! Pehli chaal chalen.';
 }
 
 function renderHand() {
   const el = document.getElementById('my-hand'); el.innerHTML = '';
-  const hasLead = leadSuit && hands[0].some(c => c.s === leadSuit);
-  hands[0].forEach((c, idx) => {
+  if (mySeat === -1) {
+    el.innerHTML = `<div style="padding:14px;font-size:12px;color:#b8e0c9;text-align:center;width:100%;">👀 Aap Spectator hain — kisi ke patte nahi dikhenge.</div>`;
+    return;
+  }
+  const myCards = (hands[mySeat] || []).slice().sort((a,b)=>a.s===b.s?RANK_VAL[b.r]-RANK_VAL[a.r]:a.s.localeCompare(b.s));
+  const hasLead = leadSuit && myCards.some(c => c.s === leadSuit);
+  myCards.forEach((c) => {
+    const origIdx = hands[mySeat].findIndex(x => x.s === c.s && x.r === c.r);
     const div = document.createElement('div');
-    div.className = `card ${(c.s==='♥'||c.s==='♦')?'red':''} ${c.r==='10'?'ten':''} ${(turn===0&&hasLead&&c.s!==leadSuit)?'locked':''}`;
+    div.className = `card ${(c.s==='♥'||c.s==='♦')?'red':''} ${c.r==='10'?'ten':''} ${(turn===mySeat&&hasLead&&c.s!==leadSuit)?'locked':''}`;
     div.innerHTML = `<div>${c.r}</div><div class="center">${c.s}</div><div class="bot">${c.s}</div>`;
-    div.addEventListener('click', () => playCard(0, idx));
+    div.addEventListener('click', () => playCard(mySeat, origIdx));
     el.appendChild(div);
   });
 }
 
 function playCard(player, idx) {
-  if (turn !== player || trick.length >= 4) return;
+  if (turn !== player || trick.length >= 4 || idx < 0) return;
   const card = hands[player][idx];
+  if (!card) return;
   if (leadSuit && card.s !== leadSuit) {
     if (hands[player].some(c => c.s === leadSuit)) {
-      if (player === 0) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} ${leadSuit} hai.`);
+      if (player === mySeat) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} ${leadSuit} hai.`);
       return;
     } else if (!trump) {
       trump = card.s; updateTrumpDisplay();
@@ -748,9 +877,10 @@ function playCard(player, idx) {
   if (!leadSuit) leadSuit = card.s;
   trick.push({ player, card });
   renderTrick();
-  if (player === 0) renderHand();
+  renderHand();
 
   if (trick.length === 4) {
+    syncOnline();
     let winPreview = trick[0];
     for (const t of trick) if (cardPower(t.card) > cardPower(winPreview.card)) winPreview = t;
     let secs = 5;
@@ -762,13 +892,20 @@ function playCard(player, idx) {
     }, 1000);
   } else {
     turn = (turn + 1) % 4; highlightTurn();
-    if (turn !== 0) { document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari...`; setTimeout(aiPlay, 500); }
-    else { renderHand(); document.getElementById('status-text').textContent = 'Aapki baari hai!'; }
+    syncOnline();
+    if (!isOnlineRoom && turn !== 0) {
+      document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari...`;
+      setTimeout(aiPlay, 500);
+    } else if (isOnlineRoom && NAMES[turn].startsWith('Bot-')) {
+      setTimeout(aiPlay, 600);
+    } else {
+      document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari!`;
+    }
   }
 }
 
 function aiPlay() {
-  const h = hands[turn]; if (!h.length) return;
+  const h = hands[turn]; if (!h || !h.length) return;
   let idx = h.findIndex(c => c.s === leadSuit);
   if (idx === -1) idx = 0;
   playCard(turn, idx);
@@ -811,45 +948,44 @@ function resolveTrick() {
   document.getElementById('recap-btn').disabled = false;
 
   const tensInTrick = trick.filter(t => t.card.r === '10').map(t => t.card.s);
-  let statusMsg = '', alertMsg = '';
   if (tensInTrick.length > 0) {
     pendingDehlaSuits.push(...tensInTrick);
     tablePileCards.push(...trick.map(t => t.card));
     pendingOwnerPlayer = winPlayer;
-    statusMsg = `🔥 ${pendingDehlaSuits.map(s=>`10${s}`).join(' ')} table par! ${NAMES[winPlayer]} ko agli sar jeetni hogi.`;
   } else if (pendingDehlaSuits.length > 0) {
     tablePileCards.push(...trick.map(t => t.card));
     if (winPlayer === pendingOwnerPlayer) {
       dehleSuits[winTeam].push(...pendingDehlaSuits);
-      alertMsg = `🎉 ${NAMES[winPlayer]} ne Dehla utha liya!`;
+      showAlert(`🎉 ${NAMES[winPlayer]} ne Dehla utha liya!`);
       pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
     } else {
       pendingOwnerPlayer = winPlayer;
-      alertMsg = `🛑 ${NAMES[winPlayer]} ne sar kaat li!`;
+      showAlert(`🛑 ${NAMES[winPlayer]} ne sar kaat li!`);
     }
   }
   trick = []; leadSuit = null;
 
-  if (!remainingDealt && trump) dealRemainingCards(`Trump ${SUIT_NAMES[trump]} ban gayi! Baaki 8-8 patte bant gaye.`);
-  else if (!remainingDealt && hands[0].length === 0) dealRemainingCards('5 patto mein Trump nahi bani! Baaki 8-8 patte bant gaye.');
-
-  if (hands[0].length === 0 && remainingDealt && pendingDehlaSuits.length > 0) {
+  if (!remainingDealt && (trump || (hands[0] && hands[0].length === 0))) {
+    remainingDealt = true;
+    for (let p = 0; p < 4; p++) hands[p].push(...deck.splice(0, 8));
+    showAlert('Baaki 8-8 patte sabko baant diye gaye!');
+  }
+  if ((hands[0] && hands[0].length === 0) && remainingDealt && pendingDehlaSuits.length > 0) {
     dehleSuits[winTeam].push(...pendingDehlaSuits);
     pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
   }
 
   renderTrick(); updateScoreUI();
-  if (hands[0].length === 0 && remainingDealt) { finishRound(); return; }
-  turn = winPlayer; highlightTurn();
-  if (alertMsg) showAlert(alertMsg);
-  document.getElementById('status-text').textContent = statusMsg || `${NAMES[winPlayer]} ki baari!`;
-  if (turn === 0) renderHand(); else setTimeout(aiPlay, 600);
+  if (hands[0] && hands[0].length === 0 && remainingDealt) { finishRound(false); return; }
+  turn = winPlayer; highlightTurn(); renderHand(); syncOnline();
+  document.getElementById('status-text').textContent = `${NAMES[winPlayer]} ki baari!`;
+  if ((!isOnlineRoom && turn !== 0) || (isOnlineRoom && NAMES[turn].startsWith('Bot-'))) setTimeout(aiPlay, 600);
 }
 
-function finishRound() {
+function finishRound(fromRemote) {
   if (window.setSecureScreen) window.setSecureScreen(false);
   const dehlaVal = pot / 4, myD = dehleSuits[0].length, oppD = dehleSuits[1].length;
-  let title = '', desc = '', delta = 0;
+  let title = '', delta = 0;
   if (myD === 4) { delta = pot / 2; title = 'KOT! Team A Jeeti'; }
   else if (myD === 3) { delta = dehlaVal / 2; title = 'Team A Jeeti (3 Dehle)'; }
   else if (oppD === 4) { delta = -(pot / 4); title = 'Team B ne KOT kiya'; }
@@ -857,24 +993,30 @@ function finishRound() {
   else if (haath[0] >= 7) { delta = dehlaVal / 2; title = 'Tie! Team A Jeeti'; }
   else { delta = -(dehlaVal / 2); title = 'Tie! Team B Jeeti'; }
 
-  coins += delta;
-  const entry = { room: currentRoom, title, delta, date: new Date().toLocaleDateString('en-IN') };
-  matchHistory.push(entry);
-  localStorage.setItem('dp_history', JSON.stringify(matchHistory));
-  if (window.fbSaveHistory) window.fbSaveHistory({ ...entry, player: playerName });
-
-  desc = `Starting: ${startCoins} | Is Round: <b>${delta>=0?'+':''}${delta}</b> | Total: <b>${coins} Coins</b>`;
+  if (!fromRemote) {
+    coins += delta;
+    const entry = { room: currentRoom, title, delta, date: new Date().toLocaleDateString('en-IN') };
+    matchHistory.push(entry);
+    localStorage.setItem('dp_history', JSON.stringify(matchHistory));
+    if (window.fbSaveHistory) window.fbSaveHistory({ ...entry, player: playerName });
+    if (isOnlineRoom && window.fbPushGameState) {
+      window.fbPushGameState(currentRoom, {
+        names: NAMES, deck, hands, trump, remainingDealt, trick, lastTrick, lastTrickWinner,
+        turn, leadSuit, dehleSuits, pendingDehlaSuits, tablePileCards, pendingOwnerPlayer, haath, finished: true
+      });
+    }
+  }
   updateScoreUI();
   document.getElementById('res-title').textContent = title;
-  document.getElementById('res-desc').innerHTML = desc;
+  document.getElementById('res-desc').innerHTML = `Starting: ${startCoins} | Round: <b>${delta>=0?'+':''}${delta}</b> | Total: <b>${coins} Coins</b>`;
   document.getElementById('result-modal').style.display = 'flex';
 }
 
 function updateScoreUI() {
-  document.getElementById('sc-a').textContent = dehleSuits[0].length;
-  document.getElementById('sc-b').textContent = dehleSuits[1].length;
-  document.getElementById('hd-a').textContent = haath[0];
-  document.getElementById('hd-b').textContent = haath[1];
+  document.getElementById('sc-a').textContent = (dehleSuits[0] || []).length;
+  document.getElementById('sc-b').textContent = (dehleSuits[1] || []).length;
+  document.getElementById('hd-a').textContent = haath[0] || 0;
+  document.getElementById('hd-b').textContent = haath[1] || 0;
   document.getElementById('lbl-coins').textContent = coins;
   renderDehlaCorners();
 }
@@ -903,14 +1045,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const list = Object.values(players).filter(p => p && p.online);
         document.getElementById('online-count').textContent = list.length;
         const wl = document.getElementById('worldwide-list');
-        if (!list.length) {
-          wl.innerHTML = '<div class="list-item"><span style="color:#bbb;">Koi aur online nahi hai.</span></div>';
-        } else {
-          wl.innerHTML = list.map(p => {
-            const isMe = p.name === playerName;
-            return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> ${isMe?'(You)':''}</span>${isMe?'':`<button class="small-btn green" onclick="if(window.fbSendInvite) window.fbSendInvite('${playerName}','${p.name}','${currentRoom}'); alert('Invite sent to ${p.name}!');">Invite</button>`}</div>`;
-          }).join('');
-        }
+        wl.innerHTML = list.length ? list.map(p => {
+          const isMe = p.name === playerName;
+          return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> ${isMe?'(You)':''}</span>${isMe?'':`<button class="small-btn green" onclick="if(window.fbSendInvite) window.fbSendInvite('${playerName}','${p.name}','${currentRoom}'); alert('Invite sent to ${p.name}!');">Invite</button>`}</div>`;
+        }).join('') : '<div class="list-item"><span style="color:#bbb;">Koi aur online nahi hai.</span></div>';
       });
     }
     if (window.fbWatchInvites) {
@@ -921,15 +1059,12 @@ document.addEventListener('DOMContentLoaded', () => {
             window.fbJoinRoom(v.room, playerName, (room) => {
               if (room) openWaitingRoom(v.room, room.startCoins || 500, room.pot || 100);
             });
-          } else {
-            window.fbClearInvite(playerName, k);
-          }
+          } else window.fbClearInvite(playerName, k);
         });
       });
     }
   }, 800);
 
-  // Tab switching
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
@@ -942,8 +1077,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 3 Modes
-  document.getElementById('btn-mode-computer').addEventListener('click', () => enterGame('AI-BOT', 500, 100));
+  document.getElementById('btn-mode-computer').addEventListener('click', enterBotGame);
   document.getElementById('btn-show-create').addEventListener('click', () => {
     document.getElementById('box-create').style.display = 'block';
     document.getElementById('box-join').style.display = 'none';
@@ -969,22 +1103,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.fbJoinRoom) {
       window.fbJoinRoom(rName, playerName, (room) => {
         if (room) openWaitingRoom(rName, room.startCoins || 500, room.pot || 100);
-        else alert('Yeh room nahi mila! Host se room name check karein.');
+        else alert('Yeh room nahi mila!');
       });
     }
   });
 
-  // Waiting Room Buttons
   document.getElementById('wr-start-btn').addEventListener('click', () => {
-    if (window.fbStartRoomMatch) window.fbStartRoomMatch(currentRoom);
-    enterGame(currentRoom, startCoins, pot);
+    const init = buildInitialGameState(window._lastRoomPlayers || {});
+    if (window.fbStartRoomMatch) window.fbStartRoomMatch(currentRoom, init);
+    enterOnlineGame({ startCoins, pot });
+    applyGameState(init);
   });
   document.getElementById('wr-leave-btn').addEventListener('click', () => {
     if (window.fbLeaveRoom) window.fbLeaveRoom(currentRoom, playerName);
     goLobby();
   });
 
-  // BGMI-style per-player speaker volume
+  // Per-player real audio volume
   document.querySelectorAll('.spk-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1001,12 +1136,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('vol-save-btn').addEventListener('click', () => {
     const v = parseInt(document.getElementById('vol-slider').value, 10);
     SEAT_VOL[activeVolSeat] = v;
+    if (window.setPeerVolume) window.setPeerVolume(NAMES[activeVolSeat], v);
     const btn = document.querySelector(`.spk-btn[data-seat="${activeVolSeat}"]`);
     if (btn) { btn.textContent = v === 0 ? '🔇' : '🔊'; btn.classList.toggle('muted', v === 0); }
     document.getElementById('vol-modal').style.display = 'none';
   });
 
-  // Friend request
+  document.getElementById('voice-btn').addEventListener('click', () => {
+    micOn = !micOn;
+    if (window.toggleLocalMic) window.toggleLocalMic(micOn);
+    const b = document.getElementById('voice-btn');
+    b.textContent = micOn ? '🎙️ ON' : '🔇 Off';
+    b.classList.toggle('muted', !micOn);
+  });
+
   document.getElementById('btn-send-req').addEventListener('click', () => {
     const to = document.getElementById('friend-search-name').value.trim();
     if (!to) return;
@@ -1016,7 +1159,13 @@ document.addEventListener('DOMContentLoaded', () => {
     alert(`Friend add ho gaya: ${to}`);
   });
 
-  // In-game buttons
+  document.getElementById('btn-remove-coplay').addEventListener('click', () => {
+    if (window.fbSetCoPlayer) window.fbSetCoPlayer(currentRoom, mySeat, null);
+    coPlayerName = null;
+    document.getElementById('coplay-bar').style.display = 'none';
+    showAlert('Co-player ko aapke patton se hata diya gaya.');
+  });
+
   document.getElementById('recap-btn').addEventListener('click', openRecap);
   document.getElementById('close-recap-btn').addEventListener('click', () => document.getElementById('recap-modal').style.display = 'none');
   document.getElementById('next-round-btn').addEventListener('click', nextRound);
