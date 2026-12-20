@@ -89,6 +89,7 @@
   .btn.green { background: #2e7d32; color: #fff; }
   .btn.danger { background: #b71c1c; color: #fff; }
   .btn.wa { background: #128C7E; color: #fff; }
+  .btn.google { background: #db4437; color: #fff; margin-top: 0; margin-bottom: 6px; }
   .btn:active { transform: scale(0.98); }
 
   .mode-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -293,6 +294,9 @@
     </div>
 
     <div id="tab-play">
+      <button type="button" class="btn google" id="btn-google-login">G Google se Login karein</button>
+      <div id="auth-status" style="font-size:11px; color:#69f0ae; text-align:center; margin-bottom:6px;"></div>
+
       <label>Aapka Naam (Profile)</label>
       <input id="player-name" type="text" maxlength="15" value="Player 1" />
 
@@ -513,10 +517,11 @@
   </div>
 </div>
 
-<!-- FIREBASE + WEBRTC -->
+<!-- FIREBASE + GOOGLE AUTH + WEBRTC -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDQA1fwiDlxpw31cVPU5FD8QX9TXmHfyXM",
@@ -529,7 +534,22 @@
   };
 
   let db = null;
-  try { db = getDatabase(initializeApp(firebaseConfig)); } catch (e) {}
+  let auth = null;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    auth = getAuth(app);
+  } catch (e) {}
+
+  window.fbGoogleLogin = async (cb) => {
+    if (!auth) { alert("Auth initialize nahi hua."); return; }
+    try {
+      const res = await signInWithPopup(auth, new GoogleAuthProvider());
+      cb(res.user);
+    } catch (e) {
+      alert("Google Login Error: " + e.message);
+    }
+  };
 
   const safe = (s) => (s || 'Player').replace(/[.#$\[\]\/]/g, '_');
 
@@ -1155,6 +1175,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('set-turn-timer').value = String(settings.turnTimer);
   document.getElementById('set-sfx').value = settings.sfx;
   renderHistory();
+
+  // Google Login Button
+  document.getElementById('btn-google-login').addEventListener('click', () => {
+    if (window.fbGoogleLogin) window.fbGoogleLogin((user) => {
+      playerName = user.displayName || 'Player';
+      localStorage.setItem('dp_name', playerName);
+      document.getElementById('player-name').value = playerName;
+      document.getElementById('auth-status').textContent = `✅ Logged in: ${playerName} (Google)`;
+      if (window.fbSetPresence) window.fbSetPresence(playerName);
+    });
+  });
 
   setTimeout(() => {
     if (window.fbSetPresence) window.fbSetPresence(playerName);
