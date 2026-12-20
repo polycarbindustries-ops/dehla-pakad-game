@@ -107,6 +107,36 @@
   #seat-right { right: 6px; top: 46%; transform: translateY(-50%); }
   #seat-bottom { bottom: 6px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 8px; }
 
+  /* Side Trump Display Badge */
+  #trump-side-box {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.78);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 6px 10px;
+    text-align: center;
+    box-shadow: 0 0 14px rgba(245,197,66,0.55);
+    z-index: 20;
+  }
+  #trump-side-box .ts-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.8px;
+  }
+  #trump-side-box .ts-suit {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+  #trump-side-box .ts-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+
   .trick-zone {
     width: 196px; height: 156px;
     border: 2px solid rgba(245,197,66,0.35);
@@ -182,9 +212,9 @@
     </select>
 
     <div class="info-box">
-      🃏 Pehle <b>5-5 patte</b> bantenge. Jiske paas chal ka colour na ho, woh jo patta fekega wahi <b>Trump</b> banega.<br>
-      🚫 <b>No Cheating:</b> Agar chal wala colour haath mein hai, toh wahi chalna zaroori hai.<br>
-      💰 Har player ke paas <b>500 Coins</b> starting balance hai.
+      🃏 Pehle <b>5-5 patte</b> bantenge. Jab tak <b>Trump</b> na bane, aage ke patte nahi bantenge.<br>
+      🔄 Agar 5 patto mein sabke paas same colour rahe, tabhi baaki 8-8 patte bant diye jayenge.<br>
+      🚫 <b>No Cheating:</b> Agar chal wala colour haath mein hai, toh wahi chalna zaroori hai.
     </div>
 
     <button type="button" class="btn" id="start-btn">Game Shuru Karein</button>
@@ -194,7 +224,7 @@
 <div id="game">
   <div class="topbar">
     <span class="badge">Room: <span id="lbl-room">DP-108</span> | Pot: <span id="lbl-pot">100</span></span>
-    <span class="badge" id="lbl-trump">Trump: Open nahi</span>
+    <span class="badge" id="lbl-trump">Trump: Pending</span>
     <button type="button" class="voice-btn" id="voice-btn">🎙️ Mic ON</button>
   </div>
 
@@ -205,6 +235,13 @@
   </div>
 
   <div class="table-area">
+    <!-- Side Trump Reminder Box -->
+    <div id="trump-side-box">
+      <div class="ts-label">TRUMP</div>
+      <div class="ts-suit" id="ts-suit">♠</div>
+      <div class="ts-name" id="ts-name">Hukum</div>
+    </div>
+
     <div class="seat" id="seat-top">
       <div class="avatar">👩</div>
       <div class="seat-name">Priya (A)</div>
@@ -240,7 +277,7 @@
 
 <script>
 const SUITS = ['♠', '♥', '♦', '♣'];
-const SUIT_NAMES = { '♠': 'Hukum ♠', '♥': 'Paan ♥', '♦': 'Eent ♦', '♣': 'Chidi ♣' };
+const SUIT_NAMES = { '♠': 'Hukum', '♥': 'Paan', '♦': 'Eent', '♣': 'Chidi' };
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
 const SEAT_IDS = ['seat-bottom', 'seat-right', 'seat-top', 'seat-left'];
@@ -328,6 +365,22 @@ function highlightTurn() {
   });
 }
 
+function updateTrumpDisplay() {
+  const lbl = document.getElementById('lbl-trump');
+  const box = document.getElementById('trump-side-box');
+  if (!trump) {
+    lbl.textContent = 'Trump: Pending';
+    box.style.display = 'none';
+    return;
+  }
+  const isRed = (trump === '♥' || trump === '♦');
+  lbl.textContent = `Trump: ${trump}`;
+  document.getElementById('ts-suit').textContent = trump;
+  document.getElementById('ts-suit').style.color = isRed ? '#ff6b6b' : '#ffffff';
+  document.getElementById('ts-name').textContent = SUIT_NAMES[trump];
+  box.style.display = 'block';
+}
+
 function nextRound() {
   document.getElementById('result-modal').style.display = 'none';
   deck = createDeck();
@@ -338,13 +391,13 @@ function nextRound() {
   leadSuit = null;
   dehle = [0, 0];
   haath = [0, 0];
-  turn = 0; // First dealt player starts
+  turn = 0;
 
   for (let p = 0; p < 4; p++) {
     hands[p] = deck.splice(0, 5);
     sortHand(p);
   }
-  document.getElementById('lbl-trump').textContent = 'Trump: Open nahi';
+  updateTrumpDisplay();
   document.getElementById('trick-zone').innerHTML = '';
   updateScoreUI();
   highlightTurn();
@@ -356,15 +409,15 @@ function sortHand(p) {
   hands[p].sort((a,b) => a.s === b.s ? RANK_VAL[b.r] - RANK_VAL[a.r] : a.s.localeCompare(b.s));
 }
 
-function dealRemainingCards() {
-  if (remainingDealt) return;
+function dealRemainingCards(reason) {
+  if (remainingDealt || deck.length === 0) return;
   remainingDealt = true;
   for (let p = 0; p < 4; p++) {
     hands[p].push(...deck.splice(0, 8));
     sortHand(p);
   }
   renderHand();
-  showAlert('Baaki 8-8 patte bhi sabko baant diye gaye!');
+  showAlert(reason || 'Baaki 8-8 patte sabko baant diye gaye!');
 }
 
 function renderHand() {
@@ -389,14 +442,13 @@ function playCard(player, idx) {
   // Strict Anti-Cheat Follow Suit Rule
   if (leadSuit && card.s !== leadSuit) {
     if (hands[player].some(c => c.s === leadSuit)) {
-      if (player === 0) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} hai, wahi chalna padega.`);
+      if (player === 0) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} ${leadSuit} hai, wahi chalna padega.`);
       return;
     } else if (!trump) {
-      // First player who does NOT have the lead suit declares TRUMP!
       trump = card.s;
-      document.getElementById('lbl-trump').textContent = `Trump: ${trump}`;
-      showAlert(`🎺 ${NAMES[player]} ne ${SUIT_NAMES[trump]} ko TRUMP declare kar diya!`);
-      document.getElementById('status-text').textContent = `Trump open ho gaya: ${SUIT_NAMES[trump]}`;
+      updateTrumpDisplay();
+      showAlert(`🎺 ${NAMES[player]} ne ${SUIT_NAMES[trump]} ${trump} ko TRUMP declare kar diya!`);
+      document.getElementById('status-text').textContent = `Trump open ho gaya: ${SUIT_NAMES[trump]} ${trump}`;
     }
   }
 
@@ -425,7 +477,7 @@ function aiPlay() {
   const h = hands[turn];
   if (!h.length) return;
   let idx = h.findIndex(c => c.s === leadSuit);
-  if (idx === -1) idx = 0; // Doesn't have lead suit -> plays first card (declares trump if unset!)
+  if (idx === -1) idx = 0;
   playCard(turn, idx);
 }
 
@@ -460,12 +512,16 @@ function resolveTrick() {
   renderTrick();
   updateScoreUI();
 
-  // After the first trick or once trump is opened, deal remaining 8-8 cards
-  if (!remainingDealt && (trump || haath[0] + haath[1] === 1)) {
-    dealRemainingCards();
+  // Deal remaining 8-8 cards ONLY if:
+  // (a) Trump has been formed, OR
+  // (b) All 5 initial cards were played without forming a Trump
+  if (!remainingDealt && trump) {
+    dealRemainingCards(`Trump ${SUIT_NAMES[trump]} ${trump} ban gayi! Baaki 8-8 patte baant diye gaye.`);
+  } else if (!remainingDealt && hands[0].length === 0) {
+    dealRemainingCards('5 patto mein Trump nahi bani! Ab saare baaki 8-8 patte baant diye gaye.');
   }
 
-  if (hands[0].length === 0) { finishRound(); return; }
+  if (hands[0].length === 0 && remainingDealt) { finishRound(); return; }
 
   turn = win.player;
   highlightTurn();
