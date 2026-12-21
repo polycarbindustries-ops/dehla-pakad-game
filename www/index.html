@@ -213,13 +213,9 @@
     margin: 0 !important;
     transform: none !important;
   }
-  /* Bottom (Player 1 - Seat 0) */
   .trick-zone .tc-0 { bottom: 8px; left: calc(50% - 29px); top: auto; right: auto; }
-  /* Right (Neha - Seat 1) */
   .trick-zone .tc-1 { right: 10px; top: calc(50% - 41px); left: auto; bottom: auto; }
-  /* Top (Priya - Seat 2) */
   .trick-zone .tc-2 { top: 8px; left: calc(50% - 29px); bottom: auto; right: auto; }
-  /* Left (Vikram - Seat 3) */
   .trick-zone .tc-3 { left: 10px; top: calc(50% - 41px); right: auto; bottom: auto; }
 
   .quick-chat {
@@ -246,12 +242,6 @@
     box-shadow: 0 4px 9px rgba(0,0,0,0.5); cursor: pointer; overflow: hidden; user-select: none;
   }
   .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; position: relative; z-index: 1; }
-  .card .fallback {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 15px; z-index: 0;
-  }
-  .card.red .fallback { color: #d11a2a; }
-  .card.black .fallback { color: #111; }
   .card.ten { border: 2.5px solid var(--gold); box-shadow: 0 0 12px rgba(245,197,66,0.9); }
   .card.locked { opacity: 0.45; filter: grayscale(35%); }
 
@@ -612,6 +602,8 @@ const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
 
 let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"dehlaRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on","bgm":"on"}');
+if (!settings.dehlaRule) settings.dehlaRule = '2sar';
+
 let playerName = localStorage.getItem('dp_name') || 'Player 1';
 let kotCount = parseInt(localStorage.getItem('dp_kot_count') || '0', 10);
 let playerLedger = JSON.parse(localStorage.getItem('dp_ledger') || '{}');
@@ -696,10 +688,19 @@ function dehlaPop(suits, winner) {
   setTimeout(() => { w.style.display = 'none'; }, 2000);
 }
 
+// Saare 52 HD Cards pehle se memory mein load (Zero Flicker)
+function preloadAllCards() {
+  for (const s of SUITS) {
+    for (const r of RANKS) {
+      const img = new Image();
+      img.src = `https://deckofcardsapi.com/static/img/${r === '10' ? '0' : r}${SUIT_CODE[s]}.png`;
+    }
+  }
+}
+
 function cardHtml(c) {
-  const red = (c.s === '♥' || c.s === '♦');
   const url = `https://deckofcardsapi.com/static/img/${c.r === '10' ? '0' : c.r}${SUIT_CODE[c.s]}.png`;
-  return `<div class="fallback">${c.r}${c.s}</div><img src="${url}" decoding="sync" alt="${c.r}${c.s}" onerror="this.style.display='none'" />`;
+  return `<img src="${url}" decoding="sync" loading="eager" alt="${c.r}${c.s}" />`;
 }
 
 function cardPower(c) {
@@ -790,16 +791,24 @@ function renderAll() {
     pb.style.display = 'block';
   } else pb.style.display = 'none';
 
-  // Trick zone (strict cross positions tc-0, tc-1, tc-2, tc-3)
+  // Trick zone (NO flicker — sirf naya card add hoga)
   const tz = document.getElementById('trick-zone');
-  tz.innerHTML = '';
-  (G.trick || []).forEach(t => {
-    const d = document.createElement('div');
-    const red = (t.card.s === '♥' || t.card.s === '♦');
-    d.className = `card trick-card tc-${t.player} ${red?'red':'black'} ${t.card.r==='10'?'ten':''}`;
-    d.innerHTML = cardHtml(t.card);
-    tz.appendChild(d);
-  });
+  const currentTrick = G.trick || [];
+  if (currentTrick.length === 0) {
+    tz.innerHTML = '';
+  } else {
+    const existingKeys = new Set(Array.from(tz.children).map(el => el.dataset.key));
+    currentTrick.forEach(t => {
+      const key = `${t.player}-${t.card.r}-${t.card.s}`;
+      if (existingKeys.has(key)) return;
+      const d = document.createElement('div');
+      const red = (t.card.s === '♥' || t.card.s === '♦');
+      d.dataset.key = key;
+      d.className = `card trick-card tc-${t.player} ${red?'red':'black'} ${t.card.r==='10'?'ten':''}`;
+      d.innerHTML = cardHtml(t.card);
+      tz.appendChild(d);
+    });
+  }
 
   // My hand
   const handEl = document.getElementById('my-hand');
@@ -911,16 +920,29 @@ function resolveTrick() {
   G.lastWinner = wp;
 
   const tens = G.trick.filter(t => t.card.r === '10').map(t => t.card.s);
-  if (settings.dehlaRule === '1sar') {
-    if (tens.length) { G.dehle[wt].push(...tens); dehlaPop(tens, G.names[wp]); }
+  const rule = settings.dehlaRule || '2sar';
+
+  if (rule === '1sar') {
+    if (tens.length) {
+      G.dehle[wt].push(...tens);
+      dehlaPop(tens, G.names[wp]);
+    }
   } else {
-    if (tens.length) { G.pendingDehla.push(...tens); G.pendingOwner = wp; }
-    else if (G.pendingDehla.length) {
+    // STRICT 2-SAR RULE: Lagatar 2 sar same player jeetne par hi uthega
+    if (tens.length) {
+      G.pendingDehla = G.pendingDehla || [];
+      G.pendingDehla.push(...tens);
+      G.pendingOwner = wp;
+      toast(`🔥 Dehla table par hai! ${G.names[wp]} ko agli sar bhi jeetni hogi.`);
+    } else if (G.pendingDehla && G.pendingDehla.length > 0) {
       if (wp === G.pendingOwner) {
-        G.dehle[wt].push(...G.pendingDehla); dehlaPop(G.pendingDehla.slice(), G.names[wp]);
-        G.pendingDehla = []; G.pendingOwner = null;
+        G.dehle[wt].push(...G.pendingDehla);
+        dehlaPop(G.pendingDehla.slice(), G.names[wp]);
+        G.pendingDehla = [];
+        G.pendingOwner = null;
       } else {
-        G.pendingOwner = wp; toast(`🛑 ${G.names[wp]} ne sar kaat li!`);
+        G.pendingOwner = wp;
+        toast(`🛑 ${G.names[wp]} ne sar kaat li! Ab inko agli sar jeetni hogi.`);
       }
     }
   }
@@ -1047,6 +1069,8 @@ function enterOnline() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  preloadAllCards();
+
   document.getElementById('player-name').value = playerName;
   document.getElementById('set-dehla-rule').value = settings.dehlaRule;
   document.getElementById('set-trump-rule').value = settings.trumpRule;
