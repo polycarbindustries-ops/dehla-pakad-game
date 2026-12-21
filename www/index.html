@@ -132,7 +132,6 @@
   .top-btn.red { background: #b71c1c; }
   .top-btn:disabled { opacity: 0.45; }
 
-  /* Live Sar / Patte / Dehla Count Meter */
   .score-strip {
     display: flex; justify-content: space-around; align-items: center; padding: 5px 6px;
     background: rgba(0,0,0,0.42); font-size: 10px; border-bottom: 1px solid rgba(245,197,66,0.22);
@@ -197,7 +196,6 @@
     white-space: nowrap; text-align: center;
   }
 
-  /* EXACT 4-Player Table Cross + Center Stacked Pile */
   .trick-zone {
     width: 244px; height: 224px;
     border: 2px solid rgba(245,197,66,0.4);
@@ -206,11 +204,11 @@
   }
   .pile-stack {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 50px; height: 70px; border-radius: 6px;
+    width: 52px; height: 72px; border-radius: 6px;
     background: repeating-linear-gradient(45deg, #1b5e20, #1b5e20 4px, #0d3620 4px, #0d3620 8px);
     border: 2px solid rgba(245,197,66,0.75);
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 900; color: var(--gold); text-align: center;
+    font-size: 9px; font-weight: 900; color: var(--gold); text-align: center;
     z-index: 2; box-shadow: 0 3px 10px rgba(0,0,0,0.6);
   }
   .trick-zone .trick-card {
@@ -276,7 +274,7 @@
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub" id="profile-crown">Universal 2-Sar • Live Meter • Real HD Cards</div>
+    <div class="sub" id="profile-crown">Smart AI • 1st-Dehla Reset Rule • Real HD Cards</div>
 
     <div class="nav-tabs">
       <div class="nav-tab active" data-tab="tab-play">🎮 Play</div>
@@ -375,7 +373,6 @@
     </div>
   </div>
 
-  <!-- Live Dehla / Sar / Patte Count Meter -->
   <div class="score-strip">
     <div class="sc-pill">👥 A: <b id="sc-a">0</b>D | <b id="sr-a">0</b>S (<b id="pt-a">0</b>P)</div>
     <div class="sc-pill">⚔️ B: <b id="sc-b">0</b>D | <b id="sr-b">0</b>S (<b id="pt-b">0</b>P)</div>
@@ -542,7 +539,7 @@
   window.fbSaveHistory = (entry) => { if (db) push(ref(db, 'history'), entry); };
 </script>
 
-<!-- UNIVERSAL 2-SAR GAME ENGINE -->
+<!-- SMART AI + 1ST-DEHLA ONCE-RESET ENGINE -->
 <script>
 const SUITS = ['♠','♥','♦','♣'];
 const SUIT_CODE = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' };
@@ -561,7 +558,7 @@ let coins = 500, startCoins = 500, pot = 100, micOn = true;
 let roundNumber = 1, lastWinnerSeat = 0, lastLoserTeam = 1;
 let aiTimer = null, turnTimer = null, trickTimer = null, turnSecs = 15, busy = false;
 
-// Audio Engine with Strict Background Auto-Mute
+// Audio Engine with Background Auto-Mute
 let audioCtx = null, bgmLoop = null;
 function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -681,13 +678,13 @@ function createInitialState(roomPlayers, firstTurnSeat) {
     names, deck: d, hands, trump: null, remainingDealt: (deal === 13),
     trick: [], lastTrick: null, lastWinner: null,
     turn: startSeat, leadSuit: null,
-    dehle: [[], []],           // Dehle won by Team A & Team B
-    sarWon: [0, 0],            // Total Sar won by Team A & Team B
-    cardsWon: [0, 0],          // Total Patte collected by Team A & Team B
-    pileCards: 0,              // Total cards currently sitting on table waiting for 2 consecutive sars
-    pileDehlas: [],            // Dehla suits sitting inside the table pile
-    pileOwnerTeam: null,       // Team that won the previous sar (needs next sar consecutively)
-    streakCount: 0,            // 0 or 1 consecutive sar won by pileOwnerTeam
+    dehle: [[], []],
+    sarWon: [0, 0],
+    cardsWon: [0, 0],
+    pileCards: 0,
+    pileDehlas: [],
+    pileOwnerPlayer: null,     // Exact player seat holding the current streak
+    dehlaResetDone: false,     // Ensures reset happens ONLY ONCE on the FIRST dehla in the pile
     roundNo: roundNumber,
     finished: false
   };
@@ -713,7 +710,6 @@ function renderAll() {
   document.getElementById('lbl-coins').textContent = coins;
   document.getElementById('recap-btn').disabled = !G.lastTrick;
 
-  // Dehla corners
   const fmt = (arr) => (arr && arr.length) ? arr.map(s=>`<span class="mini-dehla ${(s==='♥'||s==='♦')?'red':''}">10${s}</span>`).join('') : '<span style="font-size:10px;color:#aaa;">0</span>';
   document.getElementById('cnt-a-top').textContent = (G.dehle[0]||[]).length;
   document.getElementById('cnt-a-bot').textContent = (G.dehle[0]||[]).length;
@@ -722,7 +718,6 @@ function renderAll() {
   document.getElementById('dl-a-bot').innerHTML = fmt(G.dehle[0]);
   document.getElementById('dl-b-bot').innerHTML = fmt(G.dehle[1]);
 
-  // Trump box
   const tb = document.getElementById('trump-box');
   if (G.trump) {
     document.getElementById('ts-suit').textContent = G.trump;
@@ -731,22 +726,20 @@ function renderAll() {
     tb.style.display = 'block';
   } else tb.style.display = 'none';
 
-  // Pile indicator (stays on table until 2 consecutive sars won by same team)
   const ps = document.getElementById('pile-stack');
   const pb = document.getElementById('pending-box');
-  if (G.pileCards > 0) {
-    const ownerLabel = G.pileOwnerTeam === 0 ? 'Team A' : 'Team B';
+  if (G.pileCards > 0 && G.pileOwnerPlayer !== null) {
+    const ownerName = G.names[G.pileOwnerPlayer];
     const dStr = (G.pileDehlas && G.pileDehlas.length) ? `<br>${G.pileDehlas.map(s=>'10'+s).join(' ')}` : '';
-    ps.innerHTML = `<div>${G.pileCards}P</div><div style="font-size:8px;">${ownerLabel}</div>${dStr}`;
+    ps.innerHTML = `<div>${G.pileCards}P</div><div style="font-size:7px;">${ownerName}</div>${dStr}`;
     ps.style.display = 'flex';
-    pb.textContent = `Table Pile: ${G.pileCards} Patte • ${ownerLabel} ko 1 aur sar jeetni hai!`;
+    pb.textContent = `Pile: ${G.pileCards}P • ${ownerName} ko 1 aur sar jeetni hai!`;
     pb.style.display = 'block';
   } else {
     ps.style.display = 'none';
     pb.style.display = 'none';
   }
 
-  // Trick zone (NO flicker)
   const tz = document.getElementById('trick-zone');
   Array.from(tz.querySelectorAll('.trick-card')).forEach(el => {
     const keep = (G.trick || []).some(t => `${t.player}-${t.card.r}-${t.card.s}` === el.dataset.key);
@@ -762,7 +755,6 @@ function renderAll() {
     tz.appendChild(d);
   });
 
-  // My hand
   const handEl = document.getElementById('my-hand');
   handEl.innerHTML = '';
   if (mySeat === -1) {
@@ -780,6 +772,58 @@ function renderAll() {
     d.onclick = () => playCard(mySeat, origIdx);
     handEl.appendChild(d);
   });
+}
+
+// SMART BOT AI: Protects Dehla (10)
+function chooseSmartCardIndex(player) {
+  const h = G.hands[player];
+  if (!h || h.length === 0) return -1;
+  const myTeam = (player === 0 || player === 2) ? 0 : 1;
+
+  // Legal cards
+  const leadCards = G.leadSuit ? h.map((c, i) => ({ c, i })).filter(x => x.c.s === G.leadSuit) : h.map((c, i) => ({ c, i }));
+  const legal = leadCards.length > 0 ? leadCards : h.map((c, i) => ({ c, i }));
+  if (legal.length === 1) return legal[0].i;
+
+  // Is partner currently winning the trick?
+  let curWin = null;
+  if (G.trick.length > 0) {
+    curWin = G.trick[0];
+    for (const t of G.trick) if (cardPower(t.card) > cardPower(curWin.card)) curWin = t;
+  }
+  const partnerWinning = curWin && (((curWin.player === 0 || curWin.player === 2) ? 0 : 1) === myTeam);
+
+  // If partner is winning, safe to throw Dehla (10) of lead/discard
+  if (partnerWinning) {
+    const tenOpt = legal.find(x => x.c.r === '10');
+    if (tenOpt) return tenOpt.i;
+  }
+
+  // Filter out non-trump Dehlas to avoid giving them to opponents
+  const safeNonDehla = legal.filter(x => x.c.r !== '10' || (G.trump && x.c.s === G.trump));
+  const pool = safeNonDehla.length > 0 ? safeNonDehla : legal;
+
+  // If holding a Trump Dehla and can win the trick, play it
+  const trumpTen = pool.find(x => x.c.r === '10' && G.trump && x.c.s === G.trump);
+  if (trumpTen && (!curWin || cardPower(trumpTen.c) > cardPower(curWin.card))) {
+    return trumpTen.i;
+  }
+
+  // Otherwise play highest winning card (if leading or can beat) or lowest card
+  if (!curWin) {
+    // Leading: play highest non-dehla card (e.g. Ace/King)
+    const sortedDesc = pool.slice().sort((a, b) => RANK_VAL[b.c.r] - RANK_VAL[a.c.r]);
+    return sortedDesc[0].i;
+  } else {
+    const winners = pool.filter(x => cardPower(x.c) > cardPower(curWin.card));
+    if (winners.length > 0 && !partnerWinning) {
+      winners.sort((a, b) => cardPower(a.c) - cardPower(b.c)); // Win with smallest winning card
+      return winners[0].i;
+    }
+    // Can't win: play lowest card
+    const sortedAsc = pool.slice().sort((a, b) => RANK_VAL[a.c.r] - RANK_VAL[b.c.r]);
+    return sortedAsc[0].i;
+  }
 }
 
 function advanceFlow() {
@@ -802,11 +846,8 @@ function advanceFlow() {
   if (!isOnline && G.turn !== mySeat) {
     document.getElementById('turn-timer-pill').style.display = 'none';
     aiTimer = setTimeout(() => {
-      const h = G.hands[G.turn];
-      if (!h || !h.length) return;
-      let idx = G.leadSuit ? h.findIndex(c => c.s === G.leadSuit) : 0;
-      if (idx === -1) idx = 0;
-      playCard(G.turn, idx);
+      const idx = chooseSmartCardIndex(G.turn);
+      if (idx !== -1) playCard(G.turn, idx);
     }, 600);
   } else if (G.turn === mySeat) {
     const limit = parseInt(settings.turnTimer, 10) || 0;
@@ -817,12 +858,8 @@ function advanceFlow() {
         turnSecs--; pill.textContent = `⏱️ ${turnSecs}s`;
         if (turnSecs <= 0) {
           clearInterval(turnTimer); turnTimer = null;
-          const h = G.hands[mySeat];
-          if (h && h.length) {
-            let idx = G.leadSuit ? h.findIndex(c => c.s === G.leadSuit) : 0;
-            if (idx === -1) idx = 0;
-            toast('⏱️ Auto-play!'); playCard(mySeat, idx);
-          }
+          const idx = chooseSmartCardIndex(mySeat);
+          if (idx !== -1) { toast('⏱️ Auto-play!'); playCard(mySeat, idx); }
         }
       }, 1000);
     } else pill.style.display = 'none';
@@ -867,38 +904,41 @@ function resolveTrick() {
   for (const t of G.trick) if (cardPower(t.card) > cardPower(w.card)) w = t;
   const wp = w.player;
   const wt = (wp === 0 || wp === 2) ? 0 : 1;
-  const wtLabel = wt === 0 ? 'Team A' : 'Team B';
+  const wpName = G.names[wp];
 
   G.lastTrick = G.trick.map(t => ({ player: t.player, card: { ...t.card } }));
   G.lastWinner = wp;
 
-  // Add current 4 cards & any dehlas to the TABLE PILE first
   const tens = G.trick.filter(t => t.card.r === '10').map(t => t.card.s);
   G.pileCards += 4;
   if (tens.length) G.pileDehlas.push(...tens);
   G.trick = [];
   G.leadSuit = null;
 
-  // UNIVERSAL 2-SAR RULE: Team must win 2 consecutive sars to collect table pile
-  if (G.pileOwnerTeam === wt) {
-    // Same team won 2 consecutive sars -> COLLECT ENTIRE PILE!
+  // EXACT RULE:
+  // - If FIRST dehla arrives in this pile, reset count ONCE to 1 (dehlaResetDone = true).
+  // - On the confirmation sar (even if 1, 2, or 3 MORE dehlas arrive), do NOT reset again!
+  if (tens.length > 0 && !G.dehlaResetDone) {
+    G.dehlaResetDone = true;
+    G.pileOwnerPlayer = wp;
+    toast(`🔥 Pehla Dehla! ${wpName} ko 1 aur sar jeetni hogi.`);
+  } else if (G.pileOwnerPlayer === wp) {
+    // Same player won 2 consecutive sars (or confirmed after 1st dehla) -> COLLECT EVERYTHING!
     G.sarWon[wt] += (G.pileCards / 4);
     G.cardsWon[wt] += G.pileCards;
     if (G.pileDehlas.length > 0) {
       G.dehle[wt].push(...G.pileDehlas);
-      dehlaPop(G.pileDehlas.slice(), wtLabel);
+      dehlaPop(G.pileDehlas.slice(), wpName);
     } else {
-      toast(`✅ ${wtLabel} ne lagatar 2 sar jeeti! (${G.pileCards} patte uthaye)`);
+      toast(`✅ ${wpName} ne lagatar 2 sar jeeti! (${G.pileCards}P uthaye)`);
     }
     G.pileCards = 0;
     G.pileDehlas = [];
-    G.pileOwnerTeam = null;
-    G.streakCount = 0;
+    G.pileOwnerPlayer = null;
+    G.dehlaResetDone = false;
   } else {
-    // First sar for this team -> KEEP PILE ON TABLE
-    G.pileOwnerTeam = wt;
-    G.streakCount = 1;
-    toast(`🃏 ${wtLabel} ki 1st sar! Agli sar jeetne par patte uthenge.`);
+    G.pileOwnerPlayer = wp;
+    toast(`🃏 ${wpName} ki 1st sar! Agli sar jeetne par patte uthenge.`);
   }
 
   // Deal remaining 8 cards once trump is opened or first 5 tricks finish
@@ -908,19 +948,19 @@ function resolveTrick() {
     toast('Baaki 8-8 patte baant diye gaye!');
   }
 
-  // Check if ROUND IS OVER (Last Card Played)
+  // End of round: Last sar winner collects any remaining pile
   if (G.remainingDealt && G.hands[0].length === 0) {
-    // If pile is still on the table at the end, the LAST SAR winner collects everything
     if (G.pileCards > 0) {
       G.sarWon[wt] += (G.pileCards / 4);
       G.cardsWon[wt] += G.pileCards;
       if (G.pileDehlas.length > 0) {
         G.dehle[wt].push(...G.pileDehlas);
-        dehlaPop(G.pileDehlas.slice(), `${wtLabel} (Last Sar)`);
+        dehlaPop(G.pileDehlas.slice(), `${wpName} (Last Sar)`);
       }
       G.pileCards = 0;
       G.pileDehlas = [];
-      G.pileOwnerTeam = null;
+      G.pileOwnerPlayer = null;
+      G.dehlaResetDone = false;
     }
     G.finished = true;
     renderAll(); sync(); finishRound(false); return;
@@ -1145,7 +1185,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   document.getElementById('close-recap-btn').onclick = () => document.getElementById('recap-modal').style.display = 'none';
 
-  // Play Next Round: Winner starts first turn
   document.getElementById('next-round-btn').onclick = () => {
     roundNumber++;
     document.getElementById('result-modal').style.display = 'none';
