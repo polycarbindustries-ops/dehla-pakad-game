@@ -195,18 +195,32 @@
     padding: 3px 8px; border-radius: 8px; font-size: 9px; font-weight: 800; z-index: 25; white-space: nowrap;
   }
 
-  /* Clean Cross Layout for 4 Cards (ZERO Overlap) */
+  /* EXACT 4-Player Table Cross — Kabhi Nahi Hilega */
   .trick-zone {
-    width: 244px; height: 214px;
+    width: 244px;
+    height: 224px;
     border: 2px solid rgba(245,197,66,0.4);
-    background: rgba(0,0,0,0.24); border-radius: 28px;
-    position: relative;
+    background: rgba(0,0,0,0.24);
+    border-radius: 28px;
+    position: relative !important;
+    overflow: hidden;
   }
-  .trick-card { position: absolute; z-index: 5; margin: 0; }
-  .tc-0 { bottom: 6px; left: 50%; margin-left: -29px; } /* Bottom */
-  .tc-1 { right: 8px;  top: 50%;  margin-top: -41px; } /* Right */
-  .tc-2 { top: 6px;    left: 50%; margin-left: -29px; } /* Top */
-  .tc-3 { left: 8px;   top: 50%;  margin-top: -41px; } /* Left */
+  .trick-zone .trick-card {
+    position: absolute !important;
+    z-index: 5;
+    width: var(--card-w) !important;
+    height: var(--card-h) !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  /* Bottom (Player 1 - Seat 0) */
+  .trick-zone .tc-0 { bottom: 8px; left: calc(50% - 29px); top: auto; right: auto; }
+  /* Right (Neha - Seat 1) */
+  .trick-zone .tc-1 { right: 10px; top: calc(50% - 41px); left: auto; bottom: auto; }
+  /* Top (Priya - Seat 2) */
+  .trick-zone .tc-2 { top: 8px; left: calc(50% - 29px); bottom: auto; right: auto; }
+  /* Left (Vikram - Seat 3) */
+  .trick-zone .tc-3 { left: 10px; top: calc(50% - 41px); right: auto; bottom: auto; }
 
   .quick-chat {
     display: flex; gap: 5px; overflow-x: auto; width: 100%;
@@ -589,7 +603,7 @@
   window.setPeerVolume = (n, v) => { const a = document.getElementById(`aud-${safe(n)}`); if (a) a.volume = Math.max(0, Math.min(1, v / 100)); };
 </script>
 
-<!-- CLEAN GAME ENGINE (BUILT FROM SCRATCH) -->
+<!-- CLEAN GAME ENGINE -->
 <script>
 const SUITS = ['♠','♥','♦','♣'];
 const SUIT_CODE = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' };
