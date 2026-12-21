@@ -214,23 +214,21 @@
   #trump-side-box .ts-suit { font-size: 22px; line-height: 1.05; }
   #trump-side-box .ts-name { font-size: 9px; font-weight: 700; color: #fff; }
 
-  /* Clean & Spacious Trick Zone — Fixed Fast Position */
+  /* Clean 4-Player Cross Layout — ZERO Overlap */
   .trick-zone {
-    width: 214px; height: 170px; border: 2px solid rgba(245,197,66,0.4);
-    background: rgba(0,0,0,0.22); border-radius: 999px; position: relative;
+    width: 240px; height: 210px;
+    border: 2px solid rgba(245,197,66,0.4);
+    background: rgba(0,0,0,0.22); border-radius: 28px;
+    position: relative;
     display: flex; align-items: center; justify-content: center;
     box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
   }
-  .trick-card { position: absolute; z-index: 4; animation: throwIn 0.14s ease-out forwards; }
-  .pile-card { position: absolute; z-index: 1; opacity: 0.3; pointer-events: none; }
-  .tc-0 { bottom: 2px; left: 50%; transform: translateX(-50%); }
-  .tc-1 { right: 6px; top: 50%; transform: translateY(-50%); }
-  .tc-2 { top: 2px; left: 50%; transform: translateX(-50%); }
-  .tc-3 { left: 6px; top: 50%; transform: translateY(-50%); }
-  @keyframes throwIn {
-    0% { opacity: 0.4; }
-    100% { opacity: 1; }
-  }
+  .trick-card { position: absolute; z-index: 4; margin: 0; }
+  .pile-card { position: absolute; z-index: 1; opacity: 0.25; pointer-events: none; }
+  .tc-0 { bottom: 6px; left: 50%; margin-left: -29px; }   /* Bottom */
+  .tc-1 { right: 8px;  top: 50%;  margin-top: -41px; }   /* Right */
+  .tc-2 { top: 6px;    left: 50%; margin-left: -29px; }   /* Top */
+  .tc-3 { left: 8px;   top: 50%;  margin-top: -41px; }   /* Left */
 
   .quick-chat {
     display: flex; gap: 5px; overflow-x: auto; width: 100%;
@@ -569,7 +567,7 @@
   const safe = (s) => (s || 'Player').replace(/[.#$\[\]\/]/g, '_');
 
   // Testing mode: Screenshots ALLOWED everywhere
-  window.setSecureScreen = (secure) => {
+  window.setSecureScreen = () => {
     try { if (window.AndroidBridge && window.AndroidBridge.setSecureScreen) window.AndroidBridge.setSecureScreen(false); } catch (e) {}
   };
 
@@ -677,7 +675,6 @@ let NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
 const SEAT_VOL = [100, 100, 100, 100];
 let activeVolSeat = 1;
 
-// Real HD Playing Card Image URL with Instant Fallback
 function getCardImgUrl(c) {
   const rCode = c.r === '10' ? '0' : c.r;
   const sCode = SUIT_CODE[c.s];
@@ -701,7 +698,7 @@ let isOnlineRoom = false, mySeat = 0, coins = 500, startCoins = 500, pot = 100, 
 let deck = [], hands = [[],[],[],[]], trump = null, remainingDealt = false;
 let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = null;
 let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
-let haath = [0, 0], micOn = true, holdTimer = null, turnInterval = null, turnSecsLeft = 15;
+let haath = [0, 0], micOn = true, holdTimer = null, turnInterval = null, turnSecsLeft = 15, aiTimeout = null;
 let isPlayingLock = false;
 
 let audioCtx = null, bgmTimer = null;
@@ -712,13 +709,13 @@ function initAudio() {
 
 function startBGM() {
   stopBGM();
-  if (settings.bgm !== 'on') return;
+  if (settings.bgm !== 'on' || document.hidden) return;
   try {
     initAudio();
     const notes = [261.63, 293.66, 329.63, 392.00, 329.63, 293.66];
     let step = 0;
     const playTone = () => {
-      if (settings.bgm !== 'on' || !audioCtx) return;
+      if (settings.bgm !== 'on' || document.hidden || !audioCtx) return;
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = 'sine';
@@ -739,8 +736,19 @@ function stopBGM() {
   if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
 }
 
+// Background mein app jane par music band, wapas aane par ON
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopBGM();
+    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+  } else {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (document.getElementById('game').style.display === 'flex' && settings.bgm === 'on') startBGM();
+  }
+});
+
 function playSfx(type) {
-  if (settings.sfx !== 'on') return;
+  if (settings.sfx !== 'on' || document.hidden) return;
   try {
     initAudio();
     const osc = audioCtx.createOscillator();
@@ -815,11 +823,17 @@ function showAlert(msg) {
   setTimeout(() => { b.style.display = 'none'; }, 3200);
 }
 
+function clearAllTimers() {
+  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
+  if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+  if (aiTimeout) { clearTimeout(aiTimeout); aiTimeout = null; }
+}
+
 function startTurnTimer() {
   if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
   const pill = document.getElementById('turn-timer-pill');
   const limit = parseInt(settings.turnTimer, 10) || 0;
-  if (limit <= 0) { pill.style.display = 'none'; return; }
+  if (limit <= 0 || turn !== mySeat || trick.length >= 4) { pill.style.display = 'none'; return; }
   pill.style.display = 'inline-block';
   turnSecsLeft = limit;
   pill.textContent = `⏱️ ${turnSecsLeft}s`;
@@ -836,6 +850,18 @@ function startTurnTimer() {
       }
     }
   }, 1000);
+}
+
+function scheduleNextTurn() {
+  if (trick.length >= 4) return;
+  highlightTurn();
+  document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari!`;
+  if (!isOnlineRoom && turn !== mySeat) {
+    if (aiTimeout) clearTimeout(aiTimeout);
+    aiTimeout = setTimeout(aiPlay, 650);
+  } else if (turn === mySeat) {
+    startTurnTimer();
+  }
 }
 
 function shareWhatsApp(text) {
@@ -863,14 +889,13 @@ function renderHistory() {
 }
 
 function goLobby() {
-  if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
-  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
+  clearAllTimers();
+  stopBGM();
   isPlayingLock = false;
   document.getElementById('game').style.display = 'none';
   document.getElementById('waiting-room').style.display = 'none';
   document.getElementById('result-modal').style.display = 'none';
   document.getElementById('lobby').style.display = 'flex';
-  if (window.setSecureScreen) window.setSecureScreen(false);
   renderHistory();
 }
 
@@ -901,11 +926,14 @@ function buildInitialGameState(roomPlayers) {
 
 function applyGameState(st) {
   if (!st) return;
+  clearAllTimers();
+  isPlayingLock = false;
   NAMES = st.names || NAMES; deck = st.deck || []; hands = st.hands || [[],[],[],[]];
   trump = st.trump || null; remainingDealt = !!st.remainingDealt;
   trick = st.trick || []; lastTrick = st.lastTrick || null;
   lastTrickWinner = st.lastTrickWinner !== undefined ? st.lastTrickWinner : null;
-  turn = st.turn || 0; leadSuit = st.leadSuit || null;
+  turn = (typeof st.turn === 'number') ? st.turn : 0;
+  leadSuit = st.leadSuit || null;
   dehleSuits = st.dehleSuits || [[], []]; pendingDehlaSuits = st.pendingDehlaSuits || [];
   tablePileCards = st.tablePileCards || [];
   pendingOwnerPlayer = st.pendingOwnerPlayer !== undefined ? st.pendingOwnerPlayer : null;
@@ -914,10 +942,9 @@ function applyGameState(st) {
   mySeat = myIdx !== -1 ? myIdx : -1;
   document.getElementById('lbl-my-name').innerHTML = mySeat === -1 ? `👀 Spectator` : `${NAMES[mySeat]}${kotCount>0?' 👑':''}`;
   document.getElementById('recap-btn').disabled = !lastTrick;
-  updateTrumpDisplay(); renderTrick(); updateScoreUI(); highlightTurn(); renderHand();
-  if (turn === mySeat && trick.length < 4) startTurnTimer();
-  else if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
-  if (st.finished) finishRound(true);
+  updateTrumpDisplay(); renderTrick(); updateScoreUI(); renderHand();
+  if (st.finished) { finishRound(true); return; }
+  scheduleNextTurn();
 }
 
 function syncOnline() {
@@ -966,7 +993,6 @@ function enterOnlineGame() {
   document.getElementById('game').style.display = 'flex';
   document.getElementById('lbl-room').textContent = currentRoom;
   document.getElementById('lbl-pot').textContent = pot;
-  if (window.setSecureScreen) window.setSecureScreen(true);
   if (window.startWebRTCVoice) window.startWebRTCVoice(currentRoom, playerName);
   if (window.fbWatchGameState) window.fbWatchGameState(currentRoom, applyGameState);
   if (window.fbWatchQuickChat) window.fbWatchQuickChat(currentRoom, (c) => showChatBubble(c.seat, c.msg));
@@ -982,7 +1008,6 @@ function enterBotGame() {
   document.getElementById('lbl-pot').textContent = 100;
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
-  if (window.setSecureScreen) window.setSecureScreen(true);
   startBGM();
   nextRound();
 }
@@ -1023,15 +1048,13 @@ function renderDehlaCorners() {
 }
 
 function nextRound() {
-  if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+  clearAllTimers();
   isPlayingLock = false;
   document.getElementById('result-modal').style.display = 'none';
-  if (window.setSecureScreen) window.setSecureScreen(true);
   const st = buildInitialGameState(null);
   st.names = NAMES;
   applyGameState(st);
   if (isOnlineRoom) syncOnline();
-  document.getElementById('status-text').textContent = `${settings.trumpRule==='13'?'Saare 13':'Pehle 5-5'} patte bant gaye!`;
 }
 
 function renderHand() {
@@ -1049,6 +1072,13 @@ function renderHand() {
   });
 }
 
+function cardPower(c) {
+  if (!c) return 0;
+  if (trump && c.s === trump) return 1000 + RANK_VAL[c.r];
+  if (leadSuit && c.s === leadSuit) return 500 + RANK_VAL[c.r];
+  return RANK_VAL[c.r];
+}
+
 function playCard(player, idx) {
   if (isPlayingLock || turn !== player || trick.length >= 4 || idx < 0) return;
   const card = hands[player] && hands[player][idx];
@@ -1063,13 +1093,12 @@ function playCard(player, idx) {
     }
   }
   isPlayingLock = true;
+  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
   playSfx('card');
   hands[player].splice(idx, 1);
   if (!leadSuit) leadSuit = card.s;
   trick.push({ player, card });
   renderTrick(); renderHand();
-
-  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
 
   if (trick.length === 4) {
     syncOnline();
@@ -1084,34 +1113,31 @@ function playCard(player, idx) {
       else { clearInterval(holdTimer); holdTimer = null; isPlayingLock = false; resolveTrick(); }
     }, 1000);
   } else {
-    turn = (turn + 1) % 4;
-    highlightTurn();
-    syncOnline();
-    document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari!`;
+    turn = (player + 1) % 4;
     isPlayingLock = false;
-    if (!isOnlineRoom && turn !== 0) {
-      setTimeout(aiPlay, 600);
-    } else if (turn === mySeat) {
-      startTurnTimer();
-    }
+    syncOnline();
+    scheduleNextTurn();
   }
 }
 
 function aiPlay() {
-  const h = hands[turn]; if (!h || !h.length) return;
-  let idx = h.findIndex(c => c.s === leadSuit); if (idx === -1) idx = 0;
+  if (isPlayingLock || trick.length >= 4) return;
+  const h = hands[turn];
+  if (!h || !h.length) return;
+  let idx = leadSuit ? h.findIndex(c => c.s === leadSuit) : 0;
+  if (idx === -1) idx = 0;
   playCard(turn, idx);
 }
 
 function renderTrick() {
   const zone = document.getElementById('trick-zone'); zone.innerHTML = '';
   if (tablePileCards.length > 0) {
-    const sc = Math.min(tablePileCards.length, 5);
+    const sc = Math.min(tablePileCards.length, 4);
     for (let i = 0; i < sc; i++) {
       const pc = tablePileCards[tablePileCards.length - sc + i];
       const div = document.createElement('div');
       div.className = `card pile-card ${pc.r==='10'?'ten':''}`;
-      div.style.transform = `rotate(${(i-2)*6}deg) scale(0.75)`;
+      div.style.transform = `rotate(${(i-1.5)*6}deg) scale(0.7)`;
       div.innerHTML = renderCardInner(pc);
       zone.appendChild(div);
     }
@@ -1122,12 +1148,6 @@ function renderTrick() {
     div.innerHTML = renderCardInner(t.card);
     zone.appendChild(div);
   });
-}
-
-function cardPower(c) {
-  if (trump && c.s === trump) return 100 + RANK_VAL[c.r];
-  if (c.s === leadSuit) return 50 + RANK_VAL[c.r];
-  return RANK_VAL[c.r];
 }
 
 function resolveTrick() {
@@ -1178,18 +1198,14 @@ function resolveTrick() {
 
   renderTrick(); updateScoreUI();
   if (hands[0] && hands[0].length === 0 && remainingDealt) { finishRound(false); return; }
-  turn = winPlayer; highlightTurn(); renderHand(); syncOnline();
-  document.getElementById('status-text').textContent = `${NAMES[winPlayer]} ki baari!`;
-  if (!isOnlineRoom && turn !== 0) {
-    setTimeout(aiPlay, 600);
-  } else if (turn === mySeat) {
-    startTurnTimer();
-  }
+  turn = winPlayer;
+  renderHand();
+  syncOnline();
+  scheduleNextTurn();
 }
 
 function finishRound(fromRemote) {
-  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
-  if (window.setSecureScreen) window.setSecureScreen(false);
+  clearAllTimers();
   const dehlaVal = pot / 4, myD = dehleSuits[0].length, oppD = dehleSuits[1].length;
   let title = '', delta = 0, isKotWin = false;
   if (myD === 4) { delta = pot / 2; title = '👑 GRAND KOT! Team A Jeeti!'; isKotWin = true; }
@@ -1316,7 +1332,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bgm: document.getElementById('set-bgm').value
     };
     localStorage.setItem('dp_settings', JSON.stringify(settings));
-    if (settings.bgm === 'on') startBGM(); else stopBGM();
+    if (settings.bgm === 'on' && document.getElementById('game').style.display === 'flex') startBGM(); else stopBGM();
     showAlert('⚙️ Settings save ho gayi!');
     playSfx('dehla');
   });
