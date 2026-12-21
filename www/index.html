@@ -325,6 +325,11 @@
     </div>
 
     <div id="tab-settings" style="display:none;">
+      <label>Sar Rule (Patte Uthane ka Niyam)</label>
+      <select id="set-sar-rule">
+        <option value="2sar">Double Sar (Lagatar 2 Sar + 1st-Dehla Reset)</option>
+        <option value="1sar">Single Sar (Har Sar Seedha Uthegi)</option>
+      </select>
       <label>Trump Rule</label>
       <select id="set-trump-rule">
         <option value="5">5 Patte Cut-Trump (Default)</option>
@@ -605,7 +610,7 @@
   window.setPeerVolume = (n, v) => { const a = document.getElementById(`aud-${safe(n)}`); if (a) a.volume = Math.max(0, Math.min(1, v / 100)); };
 </script>
 
-<!-- SMART AI + 1ST-DEHLA ONCE-RESET ENGINE -->
+<!-- SMART AI + SINGLE/DOUBLE SAR + 1ST-DEHLA ONCE-RESET ENGINE -->
 <script>
 const SUITS = ['♠','♥','♦','♣'];
 const SUIT_CODE = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' };
@@ -613,7 +618,9 @@ const SUIT_NAMES = { '♠':'Hukum', '♥':'Paan', '♦':'Eent', '♣':'Chidi' };
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
 
-let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"trumpRule":"5","turnTimer":15,"sfx":"on","bgm":"on"}');
+let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"sarRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on","bgm":"on"}');
+if (!settings.sarRule) settings.sarRule = '2sar';
+
 let playerName = localStorage.getItem('dp_name') || 'Player 1';
 let matchHistory = JSON.parse(localStorage.getItem('dp_history') || '[]');
 let teamStats = JSON.parse(localStorage.getItem('dp_team_stats') || '{"winsA":0,"winsB":0,"dehlaA":0,"dehlaB":0}');
@@ -763,6 +770,14 @@ function sync() { if (isOnline && window.fbPushState && G) window.fbPushState(cu
 
 function renderAll() {
   if (!G) return;
+  if (!Array.isArray(G.trick)) G.trick = [];
+  if (!Array.isArray(G.dehle)) G.dehle = [[], []];
+  if (!Array.isArray(G.dehle[0])) G.dehle[0] = [];
+  if (!Array.isArray(G.dehle[1])) G.dehle[1] = [];
+  if (!Array.isArray(G.sarWon)) G.sarWon = [0, 0];
+  if (!Array.isArray(G.cardsWon)) G.cardsWon = [0, 0];
+  if (!Array.isArray(G.pileDehlas)) G.pileDehlas = [];
+
   for (let i = 0; i < 4; i++) {
     const nmEl = document.getElementById(`nm-${i}`);
     if (nmEl) nmEl.textContent = `${G.names[i]} (${i===0||i===2?'A':'B'})`;
@@ -770,19 +785,19 @@ function renderAll() {
     if (seatEl) seatEl.classList.toggle('active', G.turn === i && G.trick.length < 4);
   }
   document.getElementById('lbl-round').textContent = G.roundNo || roundNumber;
-  document.getElementById('sc-a').textContent = (G.dehle[0] || []).length;
+  document.getElementById('sc-a').textContent = G.dehle[0].length;
   document.getElementById('sr-a').textContent = G.sarWon[0] || 0;
   document.getElementById('pt-a').textContent = G.cardsWon[0] || 0;
-  document.getElementById('sc-b').textContent = (G.dehle[1] || []).length;
+  document.getElementById('sc-b').textContent = G.dehle[1].length;
   document.getElementById('sr-b').textContent = G.sarWon[1] || 0;
   document.getElementById('pt-b').textContent = G.cardsWon[1] || 0;
   document.getElementById('lbl-coins').textContent = coins;
   document.getElementById('recap-btn').disabled = !G.lastTrick;
 
   const fmt = (arr) => (arr && arr.length) ? arr.map(s=>`<span class="mini-dehla ${(s==='♥'||s==='♦')?'red':''}">10${s}</span>`).join('') : '<span style="font-size:10px;color:#aaa;">0</span>';
-  document.getElementById('cnt-a-top').textContent = (G.dehle[0]||[]).length;
-  document.getElementById('cnt-a-bot').textContent = (G.dehle[0]||[]).length;
-  document.getElementById('cnt-b-bot').textContent = (G.dehle[1]||[]).length;
+  document.getElementById('cnt-a-top').textContent = G.dehle[0].length;
+  document.getElementById('cnt-a-bot').textContent = G.dehle[0].length;
+  document.getElementById('cnt-b-bot').textContent = G.dehle[1].length;
   document.getElementById('dl-a-top').innerHTML = fmt(G.dehle[0]);
   document.getElementById('dl-a-bot').innerHTML = fmt(G.dehle[0]);
   document.getElementById('dl-b-bot').innerHTML = fmt(G.dehle[1]);
@@ -797,9 +812,9 @@ function renderAll() {
 
   const ps = document.getElementById('pile-stack');
   const pb = document.getElementById('pending-box');
-  if (G.pileCards > 0 && G.pileOwnerPlayer !== null) {
+  if (G.pileCards > 0 && G.pileOwnerPlayer !== null && G.pileOwnerPlayer !== undefined) {
     const ownerName = G.names[G.pileOwnerPlayer];
-    const dStr = (G.pileDehlas && G.pileDehlas.length) ? `<br>${G.pileDehlas.map(s=>'10'+s).join(' ')}` : '';
+    const dStr = G.pileDehlas.length ? `<br>${G.pileDehlas.map(s=>'10'+s).join(' ')}` : '';
     ps.innerHTML = `<div>${G.pileCards}P</div><div style="font-size:7px;">${ownerName}</div>${dStr}`;
     ps.style.display = 'flex';
     pb.textContent = `Pile: ${G.pileCards}P • ${ownerName} ko 1 aur sar jeetni hai!`;
@@ -811,10 +826,10 @@ function renderAll() {
 
   const tz = document.getElementById('trick-zone');
   Array.from(tz.querySelectorAll('.trick-card')).forEach(el => {
-    const keep = (G.trick || []).some(t => `${t.player}-${t.card.r}-${t.card.s}` === el.dataset.key);
+    const keep = G.trick.some(t => `${t.player}-${t.card.r}-${t.card.s}` === el.dataset.key);
     if (!keep) el.remove();
   });
-  (G.trick || []).forEach(t => {
+  G.trick.forEach(t => {
     const key = `${t.player}-${t.card.r}-${t.card.s}`;
     if (tz.querySelector(`.trick-card[data-key="${key}"]`)) return;
     const d = document.createElement('div');
@@ -830,7 +845,7 @@ function renderAll() {
     handEl.innerHTML = '<div style="padding:12px;color:#b8e0c9;font-size:12px;width:100%;text-align:center;">👀 Spectator Mode</div>';
     return;
   }
-  const myCards = (G.hands[mySeat] || []).slice().sort((a,b) => a.s===b.s ? RANK_VAL[b.r]-RANK_VAL[a.r] : a.s.localeCompare(b.s));
+  const myCards = (G.hands && G.hands[mySeat] ? G.hands[mySeat] : []).slice().sort((a,b) => a.s===b.s ? RANK_VAL[b.r]-RANK_VAL[a.r] : a.s.localeCompare(b.s));
   const hasLead = G.leadSuit && myCards.some(c => c.s === G.leadSuit);
   myCards.forEach(c => {
     const origIdx = G.hands[mySeat].findIndex(x => x.s === c.s && x.r === c.r);
@@ -845,7 +860,7 @@ function renderAll() {
 
 // SMART BOT AI: Protects Dehla (10)
 function chooseSmartCardIndex(player) {
-  const h = G.hands[player];
+  const h = G.hands && G.hands[player];
   if (!h || h.length === 0) return -1;
   const myTeam = (player === 0 || player === 2) ? 0 : 1;
 
@@ -890,6 +905,8 @@ function chooseSmartCardIndex(player) {
 function advanceFlow() {
   clearTimers();
   if (!G || G.finished) return;
+  if (!Array.isArray(G.trick)) G.trick = [];
+
   if (G.trick.length === 4) {
     let w = G.trick[0];
     for (const t of G.trick) if (cardPower(t.card) > cardPower(w.card)) w = t;
@@ -932,8 +949,10 @@ function advanceFlow() {
 }
 
 function playCard(player, idx) {
-  if (!G || busy || G.finished || G.turn !== player || G.trick.length >= 4) return;
-  const h = G.hands[player];
+  if (!G || G.finished) return;
+  if (!Array.isArray(G.trick)) G.trick = [];
+  if (G.turn !== player || G.trick.length >= 4) return;
+  const h = G.hands && G.hands[player];
   if (!h || !h[idx]) return;
   const card = h[idx];
 
@@ -947,7 +966,6 @@ function playCard(player, idx) {
     }
   }
 
-  busy = true;
   clearTimers();
   sfx('card');
   h.splice(idx, 1);
@@ -962,7 +980,7 @@ function playCard(player, idx) {
 }
 
 function resolveTrick() {
-  if (!G || G.trick.length < 4) return;
+  if (!G || !Array.isArray(G.trick) || G.trick.length < 4) return;
   let w = G.trick[0];
   for (const t of G.trick) if (cardPower(t.card) > cardPower(w.card)) w = t;
   const wp = w.player;
@@ -973,12 +991,26 @@ function resolveTrick() {
   G.lastWinner = wp;
 
   const tens = G.trick.filter(t => t.card.r === '10').map(t => t.card.s);
-  G.pileCards += 4;
+  G.pileCards = (G.pileCards || 0) + 4;
+  if (!Array.isArray(G.pileDehlas)) G.pileDehlas = [];
   if (tens.length) G.pileDehlas.push(...tens);
   G.trick = [];
   G.leadSuit = null;
 
-  if (tens.length > 0 && !G.dehlaResetDone) {
+  if (settings.sarRule === '1sar') {
+    G.sarWon[wt] += (G.pileCards / 4);
+    G.cardsWon[wt] += G.pileCards;
+    if (G.pileDehlas.length > 0) {
+      G.dehle[wt].push(...G.pileDehlas);
+      dehlaPop(G.pileDehlas.slice(), wpName);
+    } else {
+      toast(`✅ ${wpName} ne sar jeeti! (${G.pileCards}P uthaye)`);
+    }
+    G.pileCards = 0;
+    G.pileDehlas = [];
+    G.pileOwnerPlayer = null;
+    G.dehlaResetDone = false;
+  } else if (tens.length > 0 && !G.dehlaResetDone) {
     G.dehlaResetDone = true;
     G.pileOwnerPlayer = wp;
     toast(`🔥 Pehla Dehla! ${wpName} ko 1 aur sar jeetni hogi.`);
@@ -1000,13 +1032,16 @@ function resolveTrick() {
     toast(`🃏 ${wpName} ki 1st sar! Agli sar jeetne par patte uthenge.`);
   }
 
-  if (!G.remainingDealt && (G.trump || G.hands[0].length === 0)) {
+  if (!G.remainingDealt && (G.trump || (G.hands[0] && G.hands[0].length === 0))) {
     G.remainingDealt = true;
-    for (let p = 0; p < 4; p++) G.hands[p].push(...G.deck.splice(0, 8));
+    for (let p = 0; p < 4; p++) {
+      if (!G.hands[p]) G.hands[p] = [];
+      G.hands[p].push(...(G.deck || []).splice(0, 8));
+    }
     toast('Baaki 8-8 patte baant diye gaye!');
   }
 
-  if (G.remainingDealt && G.hands[0].length === 0) {
+  if (G.remainingDealt && G.hands[0] && G.hands[0].length === 0) {
     if (G.pileCards > 0) {
       G.sarWon[wt] += (G.pileCards / 4);
       G.cardsWon[wt] += G.pileCards;
@@ -1171,6 +1206,7 @@ function enterOnline(initialGame) {
 document.addEventListener('DOMContentLoaded', () => {
   preloadAllCards();
   document.getElementById('player-name').value = playerName;
+  document.getElementById('set-sar-rule').value = settings.sarRule;
   document.getElementById('set-trump-rule').value = settings.trumpRule;
   document.getElementById('set-turn-timer').value = String(settings.turnTimer);
   document.getElementById('set-sfx').value = settings.sfx;
@@ -1198,7 +1234,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.fbSetPresence && window.fbSetPresence(playerName);
   });
 
-  // Auto-retry presence sync until Firebase module is ready
   const syncPresenceTimer = setInterval(() => {
     if (window.fbSetPresence && window.fbWatchOnline) {
       clearInterval(syncPresenceTimer);
@@ -1213,6 +1248,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-save-settings').onclick = () => {
     settings = {
+      sarRule: document.getElementById('set-sar-rule').value,
       trumpRule: document.getElementById('set-trump-rule').value,
       turnTimer: parseInt(document.getElementById('set-turn-timer').value, 10),
       sfx: document.getElementById('set-sfx').value,
