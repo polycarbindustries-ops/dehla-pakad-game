@@ -568,8 +568,9 @@
 
   const safe = (s) => (s || 'Player').replace(/[.#$\[\]\/]/g, '_');
 
+  // Testing mode: Screenshots ALLOWED everywhere
   window.setSecureScreen = (secure) => {
-    try { if (window.AndroidBridge && window.AndroidBridge.setSecureScreen) window.AndroidBridge.setSecureScreen(secure); } catch (e) {}
+    try { if (window.AndroidBridge && window.AndroidBridge.setSecureScreen) window.AndroidBridge.setSecureScreen(false); } catch (e) {}
   };
 
   window.fbSetPresence = (name) => {
@@ -701,6 +702,7 @@ let deck = [], hands = [[],[],[],[]], trump = null, remainingDealt = false;
 let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = null;
 let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
 let haath = [0, 0], micOn = true, holdTimer = null, turnInterval = null, turnSecsLeft = 15;
+let isPlayingLock = false;
 
 let audioCtx = null, bgmTimer = null;
 function initAudio() {
@@ -863,6 +865,7 @@ function renderHistory() {
 function goLobby() {
   if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
   if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
+  isPlayingLock = false;
   document.getElementById('game').style.display = 'none';
   document.getElementById('waiting-room').style.display = 'none';
   document.getElementById('result-modal').style.display = 'none';
@@ -912,7 +915,8 @@ function applyGameState(st) {
   document.getElementById('lbl-my-name').innerHTML = mySeat === -1 ? `👀 Spectator` : `${NAMES[mySeat]}${kotCount>0?' 👑':''}`;
   document.getElementById('recap-btn').disabled = !lastTrick;
   updateTrumpDisplay(); renderTrick(); updateScoreUI(); highlightTurn(); renderHand();
-  startTurnTimer();
+  if (turn === mySeat && trick.length < 4) startTurnTimer();
+  else if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
   if (st.finished) finishRound(true);
 }
 
@@ -1020,6 +1024,7 @@ function renderDehlaCorners() {
 
 function nextRound() {
   if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+  isPlayingLock = false;
   document.getElementById('result-modal').style.display = 'none';
   if (window.setSecureScreen) window.setSecureScreen(true);
   const st = buildInitialGameState(null);
@@ -1045,8 +1050,9 @@ function renderHand() {
 }
 
 function playCard(player, idx) {
-  if (turn !== player || trick.length >= 4 || idx < 0) return;
-  const card = hands[player][idx]; if (!card) return;
+  if (isPlayingLock || turn !== player || trick.length >= 4 || idx < 0) return;
+  const card = hands[player] && hands[player][idx];
+  if (!card) return;
   if (leadSuit && card.s !== leadSuit) {
     if (hands[player].some(c => c.s === leadSuit)) {
       if (player === mySeat) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} ${leadSuit} hai.`);
@@ -1056,31 +1062,37 @@ function playCard(player, idx) {
       showAlert(`🎺 ${NAMES[player]} ne ${SUIT_NAMES[trump]} ${trump} TRUMP banaya!`);
     }
   }
+  isPlayingLock = true;
   playSfx('card');
   hands[player].splice(idx, 1);
   if (!leadSuit) leadSuit = card.s;
   trick.push({ player, card });
   renderTrick(); renderHand();
 
+  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
+
   if (trick.length === 4) {
-    if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
     syncOnline();
     let winPreview = trick[0];
     for (const t of trick) if (cardPower(t.card) > cardPower(winPreview.card)) winPreview = t;
-    let secs = 5;
+    let secs = 4;
     document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte: ${secs}s`;
+    if (holdTimer) clearInterval(holdTimer);
     holdTimer = setInterval(() => {
       secs--;
       if (secs > 0) document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte: ${secs}s`;
-      else { clearInterval(holdTimer); holdTimer = null; resolveTrick(); }
+      else { clearInterval(holdTimer); holdTimer = null; isPlayingLock = false; resolveTrick(); }
     }, 1000);
   } else {
-    turn = (turn + 1) % 4; highlightTurn(); syncOnline(); startTurnTimer();
-    if ((!isOnlineRoom && turn !== 0) || (isOnlineRoom && NAMES[turn].startsWith('Bot-'))) {
-      document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari...`;
-      setTimeout(aiPlay, 550);
-    } else {
-      document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari!`;
+    turn = (turn + 1) % 4;
+    highlightTurn();
+    syncOnline();
+    document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari!`;
+    isPlayingLock = false;
+    if (!isOnlineRoom && turn !== 0) {
+      setTimeout(aiPlay, 600);
+    } else if (turn === mySeat) {
+      startTurnTimer();
     }
   }
 }
@@ -1166,9 +1178,13 @@ function resolveTrick() {
 
   renderTrick(); updateScoreUI();
   if (hands[0] && hands[0].length === 0 && remainingDealt) { finishRound(false); return; }
-  turn = winPlayer; highlightTurn(); renderHand(); syncOnline(); startTurnTimer();
+  turn = winPlayer; highlightTurn(); renderHand(); syncOnline();
   document.getElementById('status-text').textContent = `${NAMES[winPlayer]} ki baari!`;
-  if ((!isOnlineRoom && turn !== 0) || (isOnlineRoom && NAMES[turn].startsWith('Bot-'))) setTimeout(aiPlay, 600);
+  if (!isOnlineRoom && turn !== 0) {
+    setTimeout(aiPlay, 600);
+  } else if (turn === mySeat) {
+    startTurnTimer();
+  }
 }
 
 function finishRound(fromRemote) {
