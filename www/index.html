@@ -6,69 +6,64 @@
 <title>Dehla Pakad - Pro Edition</title>
 <style>
   :root {
-    --bg: #0f3d26;
-    --felt: #165b37;
     --gold: #f5c542;
     --danger: #e53935;
-    --dark: #0a2416;
+    --dark: #061c10;
     --card-w: 58px;
     --card-h: 82px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, sans-serif;
-    background: var(--dark); color: #fff; overflow: hidden; height: 100vh;
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--dark); color: #fff; overflow: hidden;
     display: flex; flex-direction: column;
   }
-  #alert-banner {
-    display: none; background: var(--danger); color: #fff;
-    text-align: center; padding: 7px 10px; font-weight: 700;
-    font-size: 12px; z-index: 999;
+
+  /* Toast & Celebrations */
+  #toast {
+    display: none; position: fixed; top: 48px; left: 50%; transform: translateX(-50%);
+    background: rgba(183,28,28,0.95); border: 1px solid var(--gold); color: #fff;
+    padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 12px;
+    z-index: 999; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
   }
-  #confetti-canvas {
-    position: fixed; inset: 0; pointer-events: none; z-index: 800; display: none;
-  }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 800; display: none; }
   #dehla-pop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.52);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.58);
     display: none; flex-direction: column; align-items: center; justify-content: center;
     z-index: 750; pointer-events: none;
   }
   .dehla-pop-img {
-    width: 118px; height: auto; border-radius: 10px;
-    border: 3px solid var(--gold);
-    box-shadow: 0 0 38px rgba(245,197,66,0.95);
-    animation: dehlaZoom 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-    background: #fff;
+    width: 112px; border-radius: 10px; border: 3px solid var(--gold);
+    box-shadow: 0 0 36px rgba(245,197,66,0.95); background: #fff;
+    animation: popIn 0.35s ease-out;
   }
   #dehla-pop-text {
-    margin-top: 12px; background: rgba(0,0,0,0.85); border: 2px solid var(--gold);
+    margin-top: 12px; background: rgba(0,0,0,0.88); border: 2px solid var(--gold);
     color: var(--gold); padding: 6px 16px; border-radius: 99px;
     font-size: 14px; font-weight: 800; text-align: center;
   }
-  @keyframes dehlaZoom {
-    0% { transform: scale(0.25) rotate(-12deg); opacity: 0; }
-    100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  }
+  @keyframes popIn { 0% { transform: scale(0.35); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
   /* Lobby & Waiting Room */
   #lobby, #waiting-room {
     flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: flex-start; padding: 12px; overflow-y: auto;
+    padding: 12px; overflow-y: auto;
     background: radial-gradient(circle, #1a6b41, #0b2919);
   }
   #waiting-room { display: none; }
   .panel {
-    background: rgba(0,0,0,0.55); border: 1px solid rgba(245,197,66,0.45);
+    background: rgba(0,0,0,0.58); border: 1px solid rgba(245,197,66,0.45);
     border-radius: 16px; padding: 16px; width: 100%; max-width: 420px;
     box-shadow: 0 12px 30px rgba(0,0,0,0.5);
   }
   h1 { margin: 0 0 4px; color: var(--gold); text-align: center; font-size: 23px; }
   .sub { text-align: center; font-size: 11px; color: #b8e0c9; margin-bottom: 10px; }
-  .nav-tabs { display: flex; gap: 4px; margin-bottom: 12px; overflow-x: auto; }
+  .nav-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
   .nav-tab {
-    flex: 1; min-width: 58px; padding: 7px 3px; border-radius: 9px;
+    flex: 1; padding: 7px 3px; border-radius: 9px;
     border: 1px solid rgba(245,197,66,0.35); background: rgba(255,255,255,0.06);
-    color: #dcefe4; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap;
+    color: #dcefe4; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center;
   }
   .nav-tab.active { background: var(--gold); color: #1b1300; }
   label { display: block; font-size: 12px; margin: 8px 0 3px; color: #dcefe4; }
@@ -79,43 +74,33 @@
   .btn {
     width: 100%; padding: 11px; margin-top: 9px; border: none; border-radius: 11px;
     background: linear-gradient(135deg, #f5c542, #d49b1a); color: #1b1300;
-    font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+    font-size: 13px; font-weight: 800; cursor: pointer;
   }
   .btn.secondary { background: #1565c0; color: #fff; }
   .btn.green { background: #2e7d32; color: #fff; }
   .btn.danger { background: #b71c1c; color: #fff; }
   .btn.wa { background: #128C7E; color: #fff; }
   .btn.google { background: #db4437; color: #fff; margin-top: 0; margin-bottom: 6px; }
-  .btn:active { transform: scale(0.98); }
-
-  .mode-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .list-item {
     background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
     border-radius: 9px; padding: 8px 10px; margin-top: 6px;
-    display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 6px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-  .dot.on { background: #4caf50; box-shadow: 0 0 6px #4caf50; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; background: #4caf50; }
   .small-btn {
     padding: 5px 8px; border-radius: 7px; border: none; font-size: 10px;
-    font-weight: 800; cursor: pointer; background: var(--gold); color: #111; white-space: nowrap;
+    font-weight: 800; cursor: pointer; background: var(--gold); color: #111;
   }
   .small-btn.blue { background: #1976d2; color: #fff; }
   .small-btn.red { background: #c62828; color: #fff; }
   .small-btn.green { background: #2e7d32; color: #fff; }
-
   .kot-badge {
     display: inline-block; background: linear-gradient(135deg, #ffd700, #ff8f00);
-    color: #1b1300; font-size: 10px; font-weight: 900; padding: 2px 7px;
-    border-radius: 99px; margin-left: 4px; box-shadow: 0 0 8px rgba(255,215,0,0.6);
+    color: #1b1300; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
   }
   .team-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .team-col {
-    background: rgba(0,0,0,0.35); border: 1px solid rgba(245,197,66,0.35);
-    border-radius: 10px; padding: 8px; font-size: 11px;
-  }
+  .team-col { background: rgba(0,0,0,0.35); border: 1px solid rgba(245,197,66,0.35); border-radius: 10px; padding: 8px; font-size: 11px; }
   .team-col h4 { margin: 0 0 5px; color: var(--gold); text-align: center; font-size: 12px; }
-
   .history-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
   .history-table th, .history-table td { border: 1px solid rgba(255,255,255,0.18); padding: 5px; text-align: center; }
   .history-table th { background: rgba(245,197,66,0.2); color: var(--gold); }
@@ -130,110 +115,102 @@
   }
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 7px; background: rgba(0,0,0,0.55); font-size: 10px; gap: 4px;
+    padding: 6px 8px; background: rgba(0,0,0,0.58); font-size: 10px; gap: 4px;
   }
   .badge {
     background: rgba(245,197,66,0.2); border: 1px solid var(--gold);
-    color: var(--gold); padding: 4px 7px; border-radius: 99px; font-weight: 700; white-space: nowrap;
+    color: var(--gold); padding: 4px 8px; border-radius: 99px; font-weight: 700;
   }
   .timer-pill {
     background: #b71c1c; border: 1px solid #ffd54f; color: #fff;
-    padding: 3px 7px; border-radius: 99px; font-weight: 900; font-size: 10px; white-space: nowrap;
+    padding: 3px 8px; border-radius: 99px; font-weight: 900; font-size: 10px;
   }
-  .top-actions { display: flex; gap: 4px; align-items: center; }
-  .recap-btn, .voice-btn {
-    border: 1px solid rgba(255,255,255,0.4); color: #fff;
-    padding: 4px 6px; border-radius: 99px; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  .top-btn {
+    border: 1px solid rgba(255,255,255,0.35); color: #fff; background: #1565c0;
+    padding: 4px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; cursor: pointer;
   }
-  .recap-btn { background: #1565c0; }
-  .recap-btn:disabled { opacity: 0.45; }
-  .voice-btn { background: #1b5e20; }
-  .voice-btn.muted { background: #b71c1c; }
+  .top-btn.green { background: #1b5e20; }
+  .top-btn.red { background: #b71c1c; }
+  .top-btn:disabled { opacity: 0.45; }
   .score-strip {
     display: flex; justify-content: space-around; padding: 5px 8px;
-    background: rgba(0,0,0,0.3); font-size: 11px;
+    background: rgba(0,0,0,0.32); font-size: 11px;
   }
 
-  .table-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 6px; }
+  .table-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; }
   .seat { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 10; }
   .avatar-wrap { position: relative; }
   .avatar {
-    width: 44px; height: 44px; border-radius: 50%;
+    width: 42px; height: 42px; border-radius: 50%;
     background: radial-gradient(circle, #2e7d52, #0b2919);
     border: 3px solid rgba(255,255,255,0.45);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
   }
-  .seat.active .avatar { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,197,66,0.9); transform: scale(1.08); }
+  .seat.active .avatar { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,197,66,0.95); transform: scale(1.08); }
   .spk-btn {
     position: absolute; bottom: -2px; right: -8px;
     background: #1b5e20; border: 1.5px solid #fff; color: #fff;
-    border-radius: 50%; width: 20px; height: 20px; font-size: 10px;
+    border-radius: 50%; width: 19px; height: 19px; font-size: 9px;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .spk-btn.muted { background: #b71c1c; }
   .chat-bubble {
-    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
-    background: #fff; color: #111; padding: 3px 8px; border-radius: 10px;
-    font-size: 10px; font-weight: 800; white-space: nowrap;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.4); display: none; z-index: 40;
+    position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+    background: #fff; color: #111; padding: 2px 7px; border-radius: 8px;
+    font-size: 10px; font-weight: 800; white-space: nowrap; display: none; z-index: 40;
   }
   .seat-name {
-    margin-top: 2px; background: rgba(0,0,0,0.68); padding: 2px 7px;
+    margin-top: 2px; background: rgba(0,0,0,0.7); padding: 2px 7px;
     border-radius: 8px; font-size: 10px; font-weight: 700; white-space: nowrap;
   }
-  #seat-top { top: 4px; left: 50%; transform: translateX(-50%); }
-  #seat-left { left: 4px; top: 44%; transform: translateY(-50%); }
-  #seat-right { right: 4px; top: 44%; transform: translateY(-50%); }
-  #seat-bottom { bottom: 2px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 6px; z-index: 12; }
+  #seat-2 { top: 4px; left: 50%; transform: translateX(-50%); }
+  #seat-3 { left: 4px; top: 46%; transform: translateY(-50%); }
+  #seat-1 { right: 4px; top: 46%; transform: translateY(-50%); }
+  #seat-0 { bottom: 2px; left: 50%; transform: translateX(-50%); flex-direction: row; gap: 6px; }
 
   .dehla-corner {
-    position: absolute; background: rgba(0,0,0,0.85); border: 2px solid var(--gold);
-    border-radius: 10px; padding: 4px 7px; z-index: 30; min-width: 82px; max-width: 106px;
+    position: absolute; background: rgba(0,0,0,0.82); border: 2px solid var(--gold);
+    border-radius: 10px; padding: 4px 7px; z-index: 25; min-width: 78px;
   }
-  .dehla-corner .dc-title { font-size: 9px; font-weight: 800; color: var(--gold); margin-bottom: 2px; white-space: nowrap; }
-  .dehla-corner .dc-list { display: flex; gap: 3px; flex-wrap: wrap; min-height: 18px; align-items: center; }
-  .mini-dehla { background: #fffbe6; border: 1.5px solid var(--gold); border-radius: 4px; padding: 1px 4px; font-size: 10px; font-weight: 900; color: #111; }
+  .dehla-corner .dc-title { font-size: 9px; font-weight: 800; color: var(--gold); }
+  .dehla-corner .dc-list { display: flex; gap: 3px; flex-wrap: wrap; min-height: 16px; margin-top: 2px; }
+  .mini-dehla { background: #fffbe6; border: 1px solid var(--gold); border-radius: 4px; padding: 1px 4px; font-size: 9px; font-weight: 900; color: #111; }
   .mini-dehla.red { color: #d32f2f; }
   #dc-a-top { top: 6px; left: 6px; }
-  #dc-a-bottom { bottom: 44px; left: 6px; }
-  #dc-b-bottom { bottom: 44px; right: 6px; }
+  #dc-a-bot { bottom: 42px; left: 6px; }
+  #dc-b-bot { bottom: 42px; right: 6px; }
+
+  #trump-box {
+    display: none; position: absolute; top: 6px; right: 6px;
+    background: rgba(0,0,0,0.82); border: 2px solid var(--gold);
+    border-radius: 11px; padding: 4px 9px; text-align: center; z-index: 25;
+  }
+  #trump-box .ts-label { font-size: 8px; font-weight: 800; color: var(--gold); }
+  #trump-box .ts-suit { font-size: 22px; line-height: 1.05; }
+  #trump-box .ts-name { font-size: 9px; font-weight: 700; }
 
   #pending-box {
-    display: none; position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
-    background: rgba(183,28,28,0.95); border: 1.5px solid var(--gold); color: #fff;
-    padding: 4px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; z-index: 25;
-    white-space: nowrap; text-align: center;
+    display: none; position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%);
+    background: rgba(183,28,28,0.94); border: 1.5px solid var(--gold); color: #fff;
+    padding: 3px 8px; border-radius: 8px; font-size: 9px; font-weight: 800; z-index: 25; white-space: nowrap;
   }
-  #trump-side-box {
-    display: none; position: absolute; top: 6px; right: 6px;
-    background: rgba(0,0,0,0.78); border: 2px solid var(--gold);
-    border-radius: 12px; padding: 4px 8px; text-align: center; z-index: 30;
-  }
-  #trump-side-box .ts-label { font-size: 8px; font-weight: 800; color: var(--gold); }
-  #trump-side-box .ts-suit { font-size: 22px; line-height: 1.05; }
-  #trump-side-box .ts-name { font-size: 9px; font-weight: 700; color: #fff; }
 
-  /* Clean 4-Player Cross Layout — ZERO Overlap */
+  /* Clean Cross Layout for 4 Cards (ZERO Overlap) */
   .trick-zone {
-    width: 240px; height: 210px;
+    width: 244px; height: 214px;
     border: 2px solid rgba(245,197,66,0.4);
-    background: rgba(0,0,0,0.22); border-radius: 28px;
+    background: rgba(0,0,0,0.24); border-radius: 28px;
     position: relative;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
   }
-  .trick-card { position: absolute; z-index: 4; margin: 0; }
-  .pile-card { position: absolute; z-index: 1; opacity: 0.25; pointer-events: none; }
-  .tc-0 { bottom: 6px; left: 50%; margin-left: -29px; }   /* Bottom */
-  .tc-1 { right: 8px;  top: 50%;  margin-top: -41px; }   /* Right */
-  .tc-2 { top: 6px;    left: 50%; margin-left: -29px; }   /* Top */
-  .tc-3 { left: 8px;   top: 50%;  margin-top: -41px; }   /* Left */
+  .trick-card { position: absolute; z-index: 5; margin: 0; }
+  .tc-0 { bottom: 6px; left: 50%; margin-left: -29px; } /* Bottom */
+  .tc-1 { right: 8px;  top: 50%;  margin-top: -41px; } /* Right */
+  .tc-2 { top: 6px;    left: 50%; margin-left: -29px; } /* Top */
+  .tc-3 { left: 8px;   top: 50%;  margin-top: -41px; } /* Left */
 
   .quick-chat {
     display: flex; gap: 5px; overflow-x: auto; width: 100%;
-    padding: 4px 6px; background: rgba(0,0,0,0.45);
-    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 6px; background: rgba(0,0,0,0.48);
   }
   .qc-btn {
     background: rgba(255,255,255,0.12); border: 1px solid rgba(245,197,66,0.4);
@@ -242,28 +219,26 @@
   }
 
   .hand-area {
-    background: rgba(0,0,0,0.5); padding: 6px 6px 10px;
+    background: rgba(0,0,0,0.55); padding: 6px 6px 10px;
     display: flex; flex-direction: column; align-items: center;
-    border-top: 1px solid rgba(245,197,66,0.28);
+    border-top: 1px solid rgba(245,197,66,0.3);
   }
-  #status-text { font-size: 11px; color: var(--gold); margin-bottom: 4px; font-weight: 700; text-align: center; }
+  #status-text { font-size: 12px; color: var(--gold); margin-bottom: 5px; font-weight: 800; text-align: center; }
   .hand { display: flex; justify-content: flex-start; overflow-x: auto; width: 100%; padding: 4px 6px; gap: 5px; }
 
-  /* REAL HD PLAYING CARD IMAGES */
   .card {
-    position: relative;
-    width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
-    background: #fff; border-radius: 6px; border: 1px solid rgba(0,0,0,0.2);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.55); cursor: pointer; overflow: hidden;
-    user-select: none;
+    position: relative; width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
+    background: #fff; border-radius: 6px; border: 1px solid rgba(0,0,0,0.22);
+    box-shadow: 0 4px 9px rgba(0,0,0,0.5); cursor: pointer; overflow: hidden; user-select: none;
   }
-  .card img {
-    width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; position: relative; z-index: 1; }
+  .card .fallback {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px; z-index: 0;
   }
-  .card.ten {
-    border: 2.5px solid var(--gold);
-    box-shadow: 0 0 14px rgba(245,197,66,0.85), 0 4px 10px rgba(0,0,0,0.5);
-  }
+  .card.red .fallback { color: #d11a2a; }
+  .card.black .fallback { color: #111; }
+  .card.ten { border: 2.5px solid var(--gold); box-shadow: 0 0 12px rgba(245,197,66,0.9); }
   .card.locked { opacity: 0.45; filter: grayscale(35%); }
 
   .modal {
@@ -280,19 +255,19 @@
 </head>
 <body>
 
-<canvas id="confetti-canvas"></canvas>
+<canvas id="confetti"></canvas>
 <div id="dehla-pop">
   <div id="dehla-pop-cards" style="display:flex; gap:10px;"></div>
   <div id="dehla-pop-text">🎉 Dehla Jeeta!</div>
 </div>
-<div id="alert-banner"></div>
+<div id="toast"></div>
 <div id="remote-audios" style="display:none;"></div>
 
-<!-- 1. MAIN LOBBY -->
+<!-- 1. LOBBY -->
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub" id="profile-crown">Pro Edition • Real Cards • Ambient Music</div>
+    <div class="sub" id="profile-crown">Clean Engine • Real HD Cards • Auto-Mute BGM</div>
 
     <div class="nav-tabs">
       <div class="nav-tab active" data-tab="tab-play">🎮 Play</div>
@@ -303,56 +278,41 @@
 
     <div id="tab-play">
       <button type="button" class="btn google" id="btn-google-login">G Google se Login karein</button>
-      <div id="auth-status" style="font-size:11px; color:#69f0ae; text-align:center; margin-bottom:6px;"></div>
+      <div id="auth-status" style="font-size:11px;color:#69f0ae;text-align:center;margin-bottom:4px;"></div>
 
       <label>Aapka Naam (Profile)</label>
       <input id="player-name" type="text" maxlength="15" value="Player 1" />
 
-      <div class="mode-grid">
-        <button type="button" class="btn" id="btn-mode-computer">🤖 Play with Computer</button>
-        <button type="button" class="btn green" id="btn-show-create">🏠 Play in Personal Room (Create)</button>
-        <button type="button" class="btn secondary" id="btn-show-join">👥 Play with Friends (Join Room)</button>
-        <button type="button" class="btn wa" id="btn-share-game">📤 Share Game on WhatsApp</button>
+      <button type="button" class="btn" id="btn-mode-bot">🤖 Play with Computer (Offline)</button>
+      <button type="button" class="btn green" id="btn-show-create">🏠 Create Personal Room</button>
+      <button type="button" class="btn secondary" id="btn-show-join">👥 Join Friends Room</button>
+      <button type="button" class="btn wa" id="btn-share-game">📤 Share Game on WhatsApp</button>
+
+      <div id="box-create" style="display:none;margin-top:10px;border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">
+        <label>Room Name</label>
+        <input id="create-room-name" type="text" value="XYZ" />
+        <label>Starting Coins</label>
+        <select id="create-start-coins"><option value="500">500</option><option value="1000">1000</option></select>
+        <label>Match Pot</label>
+        <select id="create-pot"><option value="100">100 (1 Dehla = 25)</option><option value="200">200 (1 Dehla = 50)</option><option value="400">400 (1 Dehla = 100)</option></select>
+        <button type="button" class="btn green" id="btn-create-room">Waiting Room Banayein</button>
       </div>
 
-      <div id="box-create" style="display:none; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px;">
-        <label>Custom Room Name</label>
-        <input id="create-room-name" type="text" placeholder="e.g. XYZ" value="XYZ" />
-        <label>Starting Coins (Har player ko)</label>
-        <select id="create-start-coins">
-          <option value="500">500 Coins</option>
-          <option value="1000">1000 Coins</option>
-        </select>
-        <label>Match Pot Value</label>
-        <select id="create-pot">
-          <option value="100">100 Coins (1 Dehla = 25)</option>
-          <option value="200">200 Coins (1 Dehla = 50)</option>
-          <option value="400">400 Coins (1 Dehla = 100)</option>
-        </select>
-        <button type="button" class="btn green" id="btn-create-room">Empty Waiting Room Banayein</button>
-      </div>
-
-      <div id="box-join" style="display:none; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px;">
-        <label>Dost ka Room Name Daalein</label>
+      <div id="box-join" style="display:none;margin-top:10px;border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">
+        <label>Room Name Daalein</label>
         <input id="join-room-name" type="text" placeholder="e.g. XYZ" />
-        <button type="button" class="btn secondary" id="btn-join-room">Room Mein Enter Karein</button>
+        <button type="button" class="btn secondary" id="btn-join-room">Room Join Karein</button>
       </div>
     </div>
 
     <div id="tab-online" style="display:none;">
-      <div style="font-size:11px; color:#b8e0c9; margin-bottom:6px;">
-        Duniya bhar ke online players — kisi ko bhi invite bhejein!
-      </div>
       <div id="worldwide-list"><div class="list-item"><span style="color:#bbb;">Connecting...</span></div></div>
     </div>
 
     <div id="tab-history" style="display:none;">
-      <div style="font-size:11px; color:#69f0ae; text-align:center; margin-bottom:6px;">
-        📸 Screenshot is screen par ALLOWED hai!
-      </div>
-      <div style="font-size:12px; color:var(--gold); font-weight:700; margin-top:4px;">👤 Player-wise All-Time Hisaab</div>
+      <div style="font-size:12px;color:var(--gold);font-weight:700;">👤 Player-wise Hisaab</div>
       <div id="player-ledger-container"></div>
-      <div style="font-size:12px; color:var(--gold); font-weight:700; margin-top:10px;">📅 Daily Match History</div>
+      <div style="font-size:12px;color:var(--gold);font-weight:700;margin-top:10px;">📅 Match History</div>
       <div id="history-container"></div>
     </div>
 
@@ -362,33 +322,22 @@
         <option value="2sar">Lagatar 2 Sar — Same Player (Default)</option>
         <option value="1sar">Single Sar — Seedha Uthega</option>
       </select>
-
-      <label>Trump Open Setting</label>
+      <label>Trump Rule</label>
       <select id="set-trump-rule">
-        <option value="5">Initial 5 Patte Cut-Trump (Default)</option>
-        <option value="13">All 13 Patte Baant kar Cut-Trump</option>
+        <option value="5">5 Patte Cut-Trump (Default)</option>
+        <option value="13">13 Patte Cut-Trump</option>
       </select>
-
-      <label>Turn Timer (Auto-Play)</label>
+      <label>Turn Timer</label>
       <select id="set-turn-timer">
-        <option value="15">15 Seconds (Default)</option>
+        <option value="15">15 Seconds</option>
         <option value="20">20 Seconds</option>
         <option value="30">30 Seconds</option>
         <option value="0">Off</option>
       </select>
-
-      <label>Sound Effects & Vibration</label>
-      <select id="set-sfx">
-        <option value="on">ON (Default)</option>
-        <option value="off">OFF</option>
-      </select>
-
-      <label>Background Music (Halka Ambient)</label>
-      <select id="set-bgm">
-        <option value="on">ON (Default)</option>
-        <option value="off">OFF</option>
-      </select>
-
+      <label>Sound Effects</label>
+      <select id="set-sfx"><option value="on">ON</option><option value="off">OFF</option></select>
+      <label>Background Music</label>
+      <select id="set-bgm"><option value="on">ON</option><option value="off">OFF</option></select>
       <button type="button" class="btn green" id="btn-save-settings">💾 Settings Save Karein</button>
     </div>
   </div>
@@ -399,23 +348,13 @@
   <div class="panel">
     <h1>🏠 Room: <span id="wr-room-name">XYZ</span></h1>
     <div class="sub">Coins: <b id="wr-coins">500</b> • Pot: <b id="wr-pot">100</b> • Host: <span id="wr-host">—</span></div>
-
     <div class="team-box">
-      <div class="team-col">
-        <h4>👥 Team A (<span id="wr-ta-cnt">0</span>/2)</h4>
-        <div id="wr-team-a"><div style="color:#aaa;text-align:center;">Khali</div></div>
-      </div>
-      <div class="team-col">
-        <h4>⚔️ Team B (<span id="wr-tb-cnt">0</span>/2)</h4>
-        <div id="wr-team-b"><div style="color:#aaa;text-align:center;">Khali</div></div>
-      </div>
+      <div class="team-col"><h4>Team A (<span id="wr-ta-cnt">0</span>/2)</h4><div id="wr-team-a"></div></div>
+      <div class="team-col"><h4>Team B (<span id="wr-tb-cnt">0</span>/2)</h4><div id="wr-team-b"></div></div>
     </div>
-
-    <div style="margin-top:10px; font-size:12px; color:var(--gold); font-weight:700;">Room Players & Spectators</div>
-    <div id="wr-players-list"></div>
-
-    <button type="button" class="btn green" id="wr-start-btn" style="display:none;">▶ Start Match (Host)</button>
-    <button type="button" class="btn wa" id="wr-share-btn">📤 Invite Friends on WhatsApp</button>
+    <div id="wr-players-list" style="margin-top:8px;"></div>
+    <button type="button" class="btn green" id="wr-start-btn" style="display:none;">▶ Start Match</button>
+    <button type="button" class="btn wa" id="wr-share-btn">📤 Invite on WhatsApp</button>
     <button type="button" class="btn danger" id="wr-leave-btn">Room Chhodein</button>
   </div>
 </div>
@@ -423,12 +362,12 @@
 <!-- 3. GAME TABLE -->
 <div id="game">
   <div class="topbar">
-    <span class="badge">Room: <span id="lbl-room">AI</span> | Pot: <span id="lbl-pot">100</span></span>
-    <span class="timer-pill" id="turn-timer-pill">⏱️ 15s</span>
-    <div class="top-actions">
-      <button type="button" class="recap-btn" id="recap-btn" disabled>🕒</button>
-      <button type="button" class="voice-btn" id="voice-btn">🎙️</button>
-      <button type="button" class="voice-btn muted" id="leave-btn">Exit</button>
+    <span class="badge"><span id="lbl-room">AI</span> | Pot: <span id="lbl-pot">100</span></span>
+    <span class="timer-pill" id="turn-timer-pill" style="display:none;">⏱️ 15s</span>
+    <div style="display:flex;gap:4px;">
+      <button type="button" class="top-btn" id="recap-btn" disabled>🕒</button>
+      <button type="button" class="top-btn green" id="voice-btn">🎙️</button>
+      <button type="button" class="top-btn red" id="leave-btn">Exit</button>
     </div>
   </div>
 
@@ -441,44 +380,46 @@
   <div class="table-area">
     <div class="dehla-corner" id="dc-a-top">
       <div class="dc-title">TEAM A: <span id="cnt-a-top">0</span></div>
-      <div class="dc-list" id="dl-a-top"><span style="font-size:10px;color:#bbb;">0</span></div>
+      <div class="dc-list" id="dl-a-top"></div>
     </div>
-    <div class="dehla-corner" id="dc-a-bottom">
-      <div class="dc-title">AAPKI TEAM: <span id="cnt-a-bottom">0</span></div>
-      <div class="dc-list" id="dl-a-bottom"><span style="font-size:10px;color:#bbb;">0</span></div>
+    <div class="dehla-corner" id="dc-a-bot">
+      <div class="dc-title">AAPKI: <span id="cnt-a-bot">0</span></div>
+      <div class="dc-list" id="dl-a-bot"></div>
     </div>
-    <div class="dehla-corner" id="dc-b-bottom">
-      <div class="dc-title">TEAM B: <span id="cnt-b-bottom">0</span></div>
-      <div class="dc-list" id="dl-b-bottom"><span style="font-size:10px;color:#bbb;">0</span></div>
+    <div class="dehla-corner" id="dc-b-bot">
+      <div class="dc-title">TEAM B: <span id="cnt-b-bot">0</span></div>
+      <div class="dc-list" id="dl-b-bot"></div>
     </div>
 
-    <div id="pending-box"></div>
-    <div id="trump-side-box">
+    <div id="trump-box">
       <div class="ts-label">TRUMP</div>
       <div class="ts-suit" id="ts-suit">♠</div>
       <div class="ts-name" id="ts-name">Hukum</div>
     </div>
+    <div id="pending-box"></div>
 
-    <div class="seat" id="seat-top">
+    <div class="seat" id="seat-2">
       <div class="chat-bubble" id="cb-2"></div>
       <div class="avatar-wrap"><div class="avatar">👩</div><div class="spk-btn" data-seat="2">🔊</div></div>
       <div class="seat-name" id="nm-2">Priya (A)</div>
     </div>
-    <div class="seat" id="seat-left">
+    <div class="seat" id="seat-3">
       <div class="chat-bubble" id="cb-3"></div>
       <div class="avatar-wrap"><div class="avatar">🧔</div><div class="spk-btn" data-seat="3">🔊</div></div>
       <div class="seat-name" id="nm-3">Vikram (B)</div>
     </div>
-    <div class="seat" id="seat-right">
+    <div class="seat" id="seat-1">
       <div class="chat-bubble" id="cb-1"></div>
       <div class="avatar-wrap"><div class="avatar">👧</div><div class="spk-btn" data-seat="1">🔊</div></div>
       <div class="seat-name" id="nm-1">Neha (B)</div>
     </div>
+
     <div class="trick-zone" id="trick-zone"></div>
-    <div class="seat" id="seat-bottom">
+
+    <div class="seat" id="seat-0">
       <div class="chat-bubble" id="cb-0"></div>
-      <div class="avatar" style="width:32px;height:32px;font-size:17px;">👨</div>
-      <div class="seat-name" id="lbl-my-name">Player 1 (A)</div>
+      <div class="avatar" style="width:32px;height:32px;font-size:16px;">👨</div>
+      <div class="seat-name" id="nm-0">Player 1 (A)</div>
     </div>
   </div>
 
@@ -488,50 +429,46 @@
     <button type="button" class="qc-btn" data-msg="Badiya chaal! 👏">Badiya chaal!</button>
     <button type="button" class="qc-btn" data-msg="Arey yaar! 🤦">Arey yaar!</button>
     <button type="button" class="qc-btn" data-msg="😂😂">😂</button>
-    <button type="button" class="qc-btn" data-msg="🔥🔥">🔥</button>
     <button type="button" class="qc-btn" data-msg="👑 KOT!">👑 KOT!</button>
   </div>
 
   <div class="hand-area">
-    <div id="status-text">Pehle patte bant rahe hain...</div>
+    <div id="status-text">Ready...</div>
     <div class="hand" id="my-hand"></div>
   </div>
 </div>
 
-<!-- BGMI SPEAKER VOLUME MODAL -->
+<!-- MODALS -->
 <div class="modal" id="vol-modal">
   <div class="panel" style="text-align:center;">
     <h3 style="margin:0 0 8px;color:var(--gold);">🔊 <span id="vol-name">Player</span> Volume</h3>
-    <input type="range" id="vol-slider" min="0" max="100" value="100" style="width:100%;" />
-    <div style="font-size:16px;font-weight:800;margin:8px 0;"><span id="vol-val">100</span>%</div>
+    <input type="range" id="vol-slider" min="0" max="100" value="100" />
+    <div style="font-size:15px;font-weight:800;margin:8px 0;"><span id="vol-val">100</span>%</div>
     <button type="button" class="btn" id="vol-save-btn">Save</button>
   </div>
 </div>
 
-<!-- RECAP MODAL -->
 <div class="modal" id="recap-modal">
   <div class="panel" style="text-align:center;">
-    <h2 style="margin:0 0 4px;color:var(--gold);">🕒 Last Chaal Recap</h2>
+    <h2 style="margin:0 0 4px;color:var(--gold);">🕒 Last Chaal</h2>
     <div class="sub" id="recap-winner">—</div>
     <div class="recap-grid" id="recap-grid"></div>
     <button type="button" class="btn" id="close-recap-btn">Band Karein</button>
   </div>
 </div>
 
-<!-- RESULT / KOT CELEBRATION MODAL -->
 <div class="modal" id="result-modal">
   <div class="panel" style="text-align:center;">
     <h2 id="res-title" style="margin:0 0 6px;color:var(--gold);">Round Khatam!</h2>
-    <div id="res-suit-badge" style="display:none; font-size:38px; margin:4px 0;">👑🧥</div>
-    <p id="res-desc" style="font-size:13px; line-height:1.5;"></p>
-    <div style="font-size:11px; color:#69f0ae; margin-bottom:6px;">📸 Screenshot is screen par ALLOWED hai!</div>
-    <button type="button" class="btn" id="next-round-btn">Agla Round Khelein</button>
-    <button type="button" class="btn wa" id="res-share-btn">📤 Share Result on WhatsApp</button>
-    <button type="button" class="btn secondary" id="res-lobby-btn">History / Lobby</button>
+    <div id="res-badge" style="display:none;font-size:38px;margin:4px 0;">👑🧥</div>
+    <p id="res-desc" style="font-size:13px;line-height:1.5;"></p>
+    <button type="button" class="btn" id="next-round-btn">Agla Round</button>
+    <button type="button" class="btn wa" id="res-share-btn">📤 Share on WhatsApp</button>
+    <button type="button" class="btn secondary" id="res-lobby-btn">Lobby / History</button>
   </div>
 </div>
 
-<!-- FIREBASE + GOOGLE AUTH + WEBRTC -->
+<!-- FIREBASE -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -548,29 +485,18 @@
   };
 
   let db = null, auth = null;
-  try {
-    const app = initializeApp(firebaseConfig);
-    db = getDatabase(app);
-    auth = getAuth(app);
-  } catch (e) {}
-
-  window.fbGoogleLogin = async (cb) => {
-    if (!auth) { alert("Auth initialize nahi hua."); return; }
-    try {
-      const res = await signInWithPopup(auth, new GoogleAuthProvider());
-      cb(res.user);
-    } catch (e) {
-      alert("Google Login Error: " + e.message);
-    }
-  };
+  try { const app = initializeApp(firebaseConfig); db = getDatabase(app); auth = getAuth(app); } catch (e) {}
 
   const safe = (s) => (s || 'Player').replace(/[.#$\[\]\/]/g, '_');
 
-  // Testing mode: Screenshots ALLOWED everywhere
-  window.setSecureScreen = () => {
-    try { if (window.AndroidBridge && window.AndroidBridge.setSecureScreen) window.AndroidBridge.setSecureScreen(false); } catch (e) {}
-  };
+  // Always allow screenshots during testing
+  try { if (window.AndroidBridge && window.AndroidBridge.setSecureScreen) window.AndroidBridge.setSecureScreen(false); } catch (e) {}
 
+  window.fbGoogleLogin = async (cb) => {
+    if (!auth) return;
+    try { const res = await signInWithPopup(auth, new GoogleAuthProvider()); cb(res.user); }
+    catch (e) { alert("Login Error: " + e.message); }
+  };
   window.fbSetPresence = (name) => {
     if (!db || !name) return;
     const pRef = ref(db, `players/${safe(name)}`);
@@ -595,8 +521,7 @@
     if (!db) { cb(null); return; }
     const rKey = room.trim().toUpperCase();
     onValue(ref(db, `rooms/${rKey}`), (snap) => {
-      const val = snap.val();
-      if (!val) { cb(null); return; }
+      const val = snap.val(); if (!val) { cb(null); return; }
       const pCount = val.players ? Object.keys(val.players).length : 0;
       const role = pCount < 4 ? 'player' : 'spectator';
       const team = role === 'player' ? (pCount % 2 === 0 ? 'A' : 'B') : 'S';
@@ -607,16 +532,15 @@
   window.fbWatchRoom = (room, cb) => { if (db) onValue(ref(db, `rooms/${room.trim().toUpperCase()}`), (s) => cb(s.val())); };
   window.fbSetTeam = (room, pName, team) => { if (db) update(ref(db, `rooms/${room.trim().toUpperCase()}/players/${safe(pName)}`), { team, role: 'player' }); };
   window.fbLeaveRoom = (room, pName) => { if (db) remove(ref(db, `rooms/${room.trim().toUpperCase()}/players/${safe(pName)}`)); };
-  window.fbPushGameState = (room, state) => { if (db && room && room !== 'AI-BOT') set(ref(db, `rooms/${room.trim().toUpperCase()}/game`), state); };
-  window.fbWatchGameState = (room, cb) => { if (db && room && room !== 'AI-BOT') onValue(ref(db, `rooms/${room.trim().toUpperCase()}/game`), (s) => { if (s.val()) cb(s.val()); }); };
-  window.fbStartRoomMatch = (room, init) => { if (db) update(ref(db, `rooms/${room.trim().toUpperCase()}`), { status: 'playing', game: init }); };
-  window.fbSendQuickChat = (room, seat, msg) => { if (db && room && room !== 'AI-BOT') set(ref(db, `rooms/${room.trim().toUpperCase()}/chat`), { seat, msg, ts: Date.now() }); };
-  window.fbWatchQuickChat = (room, cb) => { if (db && room && room !== 'AI-BOT') onValue(ref(db, `rooms/${room.trim().toUpperCase()}/chat`), (s) => { if (s.val()) cb(s.val()); }); };
+  window.fbPushState = (room, st) => { if (db && room && room !== 'AI-BOT') set(ref(db, `rooms/${room.trim().toUpperCase()}/game`), st); };
+  window.fbWatchState = (room, cb) => { if (db && room && room !== 'AI-BOT') onValue(ref(db, `rooms/${room.trim().toUpperCase()}/game`), (s) => { if (s.val()) cb(s.val()); }); };
+  window.fbStartMatch = (room, st) => { if (db) update(ref(db, `rooms/${room.trim().toUpperCase()}`), { status: 'playing', game: st }); };
+  window.fbSendChat = (room, seat, msg) => { if (db && room && room !== 'AI-BOT') set(ref(db, `rooms/${room.trim().toUpperCase()}/chat`), { seat, msg, ts: Date.now() }); };
+  window.fbWatchChat = (room, cb) => { if (db && room && room !== 'AI-BOT') onValue(ref(db, `rooms/${room.trim().toUpperCase()}/chat`), (s) => { if (s.val()) cb(s.val()); }); };
   window.fbSaveHistory = (entry) => { if (db) push(ref(db, 'history'), entry); };
 
   // WebRTC Voice
   const peers = {}; let localStream = null;
-  const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
   window.startWebRTCVoice = async (room, myName) => {
     if (!db || !room || room === 'AI-BOT') return;
     try { if (!localStream) localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return; }
@@ -626,7 +550,7 @@
       for (const [fk, msg] of Object.entries(data)) {
         if (fk === myKey) continue;
         if (msg.offer) {
-          const pc = createPeer(rKey, myKey, fk);
+          const pc = mkPeer(rKey, myKey, fk);
           await pc.setRemoteDescription(new RTCSessionDescription(msg.offer));
           const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
           set(ref(db, `rooms/${rKey}/rtc/${fk}/${myKey}/answer`), { type: ans.type, sdp: ans.sdp });
@@ -642,21 +566,22 @@
     onValue(ref(db, `rooms/${rKey}/players`), (snap) => {
       Object.keys(snap.val() || {}).forEach(async (pk) => {
         if (pk === myKey || peers[pk] || myKey > pk) return;
-        const pc = createPeer(rKey, myKey, pk);
+        const pc = mkPeer(rKey, myKey, pk);
         const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
         set(ref(db, `rooms/${rKey}/rtc/${pk}/${myKey}/offer`), { type: offer.type, sdp: offer.sdp });
       });
     }, { onlyOnce: true });
   };
-  function createPeer(rKey, myKey, rk) {
+  function mkPeer(rKey, myKey, rk) {
     if (peers[rk]) return peers[rk];
-    const pc = new RTCPeerConnection(rtcConfig); peers[rk] = pc;
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    peers[rk] = pc;
     if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     pc.onicecandidate = (e) => { if (e.candidate) set(ref(db, `rooms/${rKey}/rtc/${rk}/${myKey}/ice`), e.candidate.toJSON()); };
     pc.ontrack = (e) => {
-      let aud = document.getElementById(`aud-${rk}`);
-      if (!aud) { aud = document.createElement('audio'); aud.id = `aud-${rk}`; aud.autoplay = true; document.getElementById('remote-audios').appendChild(aud); }
-      aud.srcObject = e.streams[0];
+      let a = document.getElementById(`aud-${rk}`);
+      if (!a) { a = document.createElement('audio'); a.id = `aud-${rk}`; a.autoplay = true; document.getElementById('remote-audios').appendChild(a); }
+      a.srcObject = e.streams[0];
     };
     return pc;
   }
@@ -664,250 +589,134 @@
   window.setPeerVolume = (n, v) => { const a = document.getElementById(`aud-${safe(n)}`); if (a) a.volume = Math.max(0, Math.min(1, v / 100)); };
 </script>
 
+<!-- CLEAN GAME ENGINE (BUILT FROM SCRATCH) -->
 <script>
-const SUITS = ['♠', '♥', '♦', '♣'];
-const SUIT_CODE = { '♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C' };
-const SUIT_NAMES = { '♠': 'Hukum', '♥': 'Paan', '♦': 'Eent', '♣': 'Chidi' };
+const SUITS = ['♠','♥','♦','♣'];
+const SUIT_CODE = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' };
+const SUIT_NAMES = { '♠':'Hukum', '♥':'Paan', '♦':'Eent', '♣':'Chidi' };
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const RANK_VAL = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
-const SEAT_IDS = ['seat-bottom', 'seat-right', 'seat-top', 'seat-left'];
-let NAMES = ['Player 1', 'Neha', 'Priya', 'Vikram'];
-const SEAT_VOL = [100, 100, 100, 100];
-let activeVolSeat = 1;
-
-function getCardImgUrl(c) {
-  const rCode = c.r === '10' ? '0' : c.r;
-  const sCode = SUIT_CODE[c.s];
-  return `https://deckofcardsapi.com/static/img/${rCode}${sCode}.png`;
-}
-
-function renderCardInner(c) {
-  const isRed = (c.s === '♥' || c.s === '♦');
-  return `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:${isRed?'#d11a2a':'#111'};z-index:0;">${c.r}${c.s}</div>` +
-         `<img src="${getCardImgUrl(c)}" alt="${c.r}${c.s}" decoding="sync" style="position:relative;z-index:1;" onerror="this.style.display='none'" />`;
-}
 
 let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"dehlaRule":"2sar","trumpRule":"5","turnTimer":15,"sfx":"on","bgm":"on"}');
-if (!settings.bgm) settings.bgm = 'on';
+let playerName = localStorage.getItem('dp_name') || 'Player 1';
 let kotCount = parseInt(localStorage.getItem('dp_kot_count') || '0', 10);
 let playerLedger = JSON.parse(localStorage.getItem('dp_ledger') || '{}');
 let matchHistory = JSON.parse(localStorage.getItem('dp_history') || '[]');
-let playerName = localStorage.getItem('dp_name') || 'Player 1';
 
-let isOnlineRoom = false, mySeat = 0, coins = 500, startCoins = 500, pot = 100, currentRoom = 'AI-BOT';
-let deck = [], hands = [[],[],[],[]], trump = null, remainingDealt = false;
-let trick = [], lastTrick = null, lastTrickWinner = null, turn = 0, leadSuit = null;
-let dehleSuits = [[], []], pendingDehlaSuits = [], tablePileCards = [], pendingOwnerPlayer = null;
-let haath = [0, 0], micOn = true, holdTimer = null, turnInterval = null, turnSecsLeft = 15, aiTimeout = null;
-let isPlayingLock = false;
+// Single Source of Truth State
+let G = null;
+let isOnline = false, mySeat = 0, currentRoom = 'AI-BOT';
+let coins = 500, startCoins = 500, pot = 100, micOn = true;
+let seatVol = [100,100,100,100], activeVolSeat = 1;
+let aiTimer = null, turnTimer = null, trickTimer = null, turnSecs = 15, busy = false;
 
-let audioCtx = null, bgmTimer = null;
-function initAudio() {
+// Audio Engine with Strict Background Auto-Mute
+let audioCtx = null, bgmLoop = null;
+function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx.state === 'suspended' && !document.hidden) audioCtx.resume().catch(()=>{});
 }
-
+function stopBGM() { if (bgmLoop) { clearInterval(bgmLoop); bgmLoop = null; } }
 function startBGM() {
   stopBGM();
-  if (settings.bgm !== 'on' || document.hidden) return;
+  if (settings.bgm !== 'on' || document.hidden || document.getElementById('game').style.display !== 'flex') return;
   try {
-    initAudio();
-    const notes = [261.63, 293.66, 329.63, 392.00, 329.63, 293.66];
-    let step = 0;
-    const playTone = () => {
-      if (settings.bgm !== 'on' || document.hidden || !audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = notes[step % notes.length];
+    ensureAudio();
+    const seq = [261.63, 293.66, 329.63, 392.00, 329.63, 293.66];
+    let i = 0;
+    const tick = () => {
+      if (document.hidden || settings.bgm !== 'on' || !audioCtx || document.getElementById('game').style.display !== 'flex') { stopBGM(); return; }
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = seq[i++ % seq.length];
       g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.025, audioCtx.currentTime + 0.4);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 2.3);
-      step++;
+      g.gain.exponentialRampToValueAtTime(0.022, audioCtx.currentTime + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.0);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 2.1);
     };
-    playTone();
-    bgmTimer = setInterval(playTone, 2400);
+    tick(); bgmLoop = setInterval(tick, 2300);
   } catch (e) {}
 }
-
-function stopBGM() {
-  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-}
-
-// Background mein app jane par music band, wapas aane par ON
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    stopBGM();
-    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
-  } else {
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    if (document.getElementById('game').style.display === 'flex' && settings.bgm === 'on') startBGM();
-  }
+  if (document.hidden) { stopBGM(); if (audioCtx) audioCtx.suspend().catch(()=>{}); }
+  else { if (audioCtx) audioCtx.resume().catch(()=>{}); startBGM(); }
 });
+window.addEventListener('blur', () => { stopBGM(); });
+window.addEventListener('focus', () => { if (!document.hidden) startBGM(); });
 
-function playSfx(type) {
+function sfx(type) {
   if (settings.sfx !== 'on' || document.hidden) return;
   try {
-    initAudio();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    const now = audioCtx.currentTime;
-    if (type === 'card') {
-      osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
-      gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-      osc.start(now); osc.stop(now + 0.09);
-    } else if (type === 'dehla') {
-      osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.1); osc.frequency.setValueAtTime(784, now + 0.2);
-      gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-      osc.start(now); osc.stop(now + 0.35);
-    } else if (type === 'trump') {
-      osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(554, now + 0.12);
-      gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
-      osc.start(now); osc.stop(now + 0.28);
-    } else if (type === 'kot') {
-      osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.12);
-      osc.frequency.setValueAtTime(784, now + 0.24); osc.frequency.setValueAtTime(1046, now + 0.38);
-      gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.7);
-      osc.start(now); osc.stop(now + 0.7);
-    }
-    if (navigator.vibrate && (type === 'dehla' || type === 'kot')) navigator.vibrate(type === 'kot' ? [120, 60, 180] : 80);
+    ensureAudio();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    const t = audioCtx.currentTime;
+    if (type === 'card') { o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.09); o.start(t); o.stop(t + 0.09); }
+    else if (type === 'trump') { o.frequency.setValueAtTime(440, t); o.frequency.setValueAtTime(554, t + 0.12); g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.25); o.start(t); o.stop(t + 0.26); }
+    else if (type === 'dehla') { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.1); o.frequency.setValueAtTime(784, t + 0.2); g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.35); o.start(t); o.stop(t + 0.36); }
+    else if (type === 'kot') { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(784, t + 0.2); o.frequency.setValueAtTime(1046, t + 0.38); g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.65); o.start(t); o.stop(t + 0.68); }
   } catch (e) {}
 }
 
-function launchConfetti() {
-  const c = document.getElementById('confetti-canvas');
-  c.style.display = 'block';
-  c.width = window.innerWidth; c.height = window.innerHeight;
-  const ctx = c.getContext('2d');
-  const pieces = Array.from({ length: 85 }, () => ({
-    x: Math.random() * c.width, y: -20 - Math.random() * 150,
-    w: 7 + Math.random() * 6, h: 10 + Math.random() * 6,
-    vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3,
-    col: ['#ffd700', '#ff5252', '#69f0ae', '#40c4ff', '#ffffff'][Math.floor(Math.random() * 5)]
-  }));
-  let frames = 0;
-  const loop = () => {
-    ctx.clearRect(0, 0, c.width, c.height);
-    pieces.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.w, p.h); });
-    if (++frames < 130) requestAnimationFrame(loop);
-    else c.style.display = 'none';
-  };
-  loop();
-}
-
-function showDehlaCelebration(suits, winnerName) {
-  const wrap = document.getElementById('dehla-pop');
-  const box = document.getElementById('dehla-pop-cards');
-  const txt = document.getElementById('dehla-pop-text');
-  box.innerHTML = suits.map(s => `<img class="dehla-pop-img" src="https://deckofcardsapi.com/static/img/0${SUIT_CODE[s]}.png" alt="10${s}" />`).join('');
-  txt.textContent = `🎉 ${winnerName} ne ${suits.map(s => '10' + s).join(' ')} jeeta!`;
-  wrap.style.display = 'flex';
-  playSfx('dehla');
-  launchConfetti();
-  setTimeout(() => { wrap.style.display = 'none'; }, 2200);
-}
-
-function showChatBubble(seat, msg) {
-  const el = document.getElementById(`cb-${seat}`);
-  if (!el) return;
+function toast(msg) {
+  const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
-  setTimeout(() => { el.style.display = 'none'; }, 2800);
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
 }
 
-function showAlert(msg) {
-  const b = document.getElementById('alert-banner');
-  b.textContent = msg; b.style.display = 'block';
-  setTimeout(() => { b.style.display = 'none'; }, 3200);
+function confetti() {
+  const c = document.getElementById('confetti');
+  c.style.display = 'block'; c.width = window.innerWidth; c.height = window.innerHeight;
+  const ctx = c.getContext('2d');
+  const p = Array.from({length: 75}, () => ({ x: Math.random()*c.width, y: -20-Math.random()*120, vy: 3+Math.random()*4, col: ['#ffd700','#ff5252','#69f0ae','#40c4ff','#fff'][Math.floor(Math.random()*5)] }));
+  let f = 0;
+  const step = () => { ctx.clearRect(0,0,c.width,c.height); p.forEach(a=>{a.y+=a.vy;ctx.fillStyle=a.col;ctx.fillRect(a.x,a.y,7,11);}); if(++f<110) requestAnimationFrame(step); else c.style.display='none'; };
+  step();
 }
 
-function clearAllTimers() {
-  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
-  if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
-  if (aiTimeout) { clearTimeout(aiTimeout); aiTimeout = null; }
+function dehlaPop(suits, winner) {
+  const w = document.getElementById('dehla-pop');
+  document.getElementById('dehla-pop-cards').innerHTML = suits.map(s => `<img class="dehla-pop-img" src="https://deckofcardsapi.com/static/img/0${SUIT_CODE[s]}.png" />`).join('');
+  document.getElementById('dehla-pop-text').textContent = `🎉 ${winner} ne ${suits.map(s=>'10'+s).join(' ')} jeeta!`;
+  w.style.display = 'flex'; sfx('dehla'); confetti();
+  setTimeout(() => { w.style.display = 'none'; }, 2000);
 }
 
-function startTurnTimer() {
-  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
-  const pill = document.getElementById('turn-timer-pill');
-  const limit = parseInt(settings.turnTimer, 10) || 0;
-  if (limit <= 0 || turn !== mySeat || trick.length >= 4) { pill.style.display = 'none'; return; }
-  pill.style.display = 'inline-block';
-  turnSecsLeft = limit;
-  pill.textContent = `⏱️ ${turnSecsLeft}s`;
-  turnInterval = setInterval(() => {
-    turnSecsLeft--;
-    pill.textContent = `⏱️ ${turnSecsLeft}s`;
-    if (turnSecsLeft <= 0) {
-      clearInterval(turnInterval); turnInterval = null;
-      if (turn === mySeat && trick.length < 4 && hands[mySeat] && hands[mySeat].length) {
-        let idx = hands[mySeat].findIndex(c => c.s === leadSuit);
-        if (idx === -1) idx = 0;
-        showAlert('⏱️ Time up! Auto-play ne patta chal diya.');
-        playCard(mySeat, idx);
-      }
-    }
-  }, 1000);
+function cardHtml(c) {
+  const red = (c.s === '♥' || c.s === '♦');
+  const url = `https://deckofcardsapi.com/static/img/${c.r === '10' ? '0' : c.r}${SUIT_CODE[c.s]}.png`;
+  return `<div class="fallback">${c.r}${c.s}</div><img src="${url}" decoding="sync" alt="${c.r}${c.s}" onerror="this.style.display='none'" />`;
 }
 
-function scheduleNextTurn() {
-  if (trick.length >= 4) return;
-  highlightTurn();
-  document.getElementById('status-text').textContent = `${NAMES[turn]} ki baari!`;
-  if (!isOnlineRoom && turn !== mySeat) {
-    if (aiTimeout) clearTimeout(aiTimeout);
-    aiTimeout = setTimeout(aiPlay, 650);
-  } else if (turn === mySeat) {
-    startTurnTimer();
-  }
+function cardPower(c) {
+  if (!c || !G) return 0;
+  if (G.trump && c.s === G.trump) return 1000 + RANK_VAL[c.r];
+  if (G.leadSuit && c.s === G.leadSuit) return 500 + RANK_VAL[c.r];
+  return RANK_VAL[c.r];
 }
 
-function shareWhatsApp(text) {
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+function clearTimers() {
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+  if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
+  if (trickTimer) { clearInterval(trickTimer); trickTimer = null; }
 }
 
-function renderHistory() {
-  const pl = document.getElementById('player-ledger-container');
-  const keys = Object.keys(playerLedger);
-  if (!keys.length) pl.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi player record nahi hai.</span></div>';
-  else {
-    pl.innerHTML = `<table class="history-table"><tr><th>Player</th><th>Net Coins</th></tr>` +
-      keys.map(k => `<tr><td>${k}</td><td class="${playerLedger[k]>=0?'profit':'loss'}">${playerLedger[k]>=0?'+':''}${playerLedger[k]}</td></tr>`).join('') +
-      `</table>`;
-  }
-  const c = document.getElementById('history-container');
-  if (!matchHistory.length) c.innerHTML = '<div class="list-item"><span style="color:#bbb;">Abhi koi match record nahi hai.</span></div>';
-  else {
-    c.innerHTML = `<table class="history-table"><tr><th>Room</th><th>Result</th><th>Coins</th></tr>` +
-      matchHistory.slice().reverse().slice(0, 15).map(h => `<tr><td>${h.room}<br><span style="font-size:9px;color:#bbb;">${h.date}</span></td><td>${h.title}</td><td class="${h.delta>=0?'profit':'loss'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`).join('') +
-      `</table>`;
-  }
-  const pc = document.getElementById('profile-crown');
-  pc.innerHTML = kotCount > 0 ? `<span class="kot-badge">👑🧥 KOT KING (${kotCount})</span> • Pro Edition` : `Pro Edition • Real Cards • Ambient Music`;
+function newDeck() {
+  const d = [];
+  for (const s of SUITS) for (const r of RANKS) d.push({ s, r });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
 }
 
-function goLobby() {
-  clearAllTimers();
-  stopBGM();
-  isPlayingLock = false;
-  document.getElementById('game').style.display = 'none';
-  document.getElementById('waiting-room').style.display = 'none';
-  document.getElementById('result-modal').style.display = 'none';
-  document.getElementById('lobby').style.display = 'flex';
-  renderHistory();
-}
+function createInitialState(roomPlayers) {
+  const d = newDeck();
+  const deal = settings.trumpRule === '13' ? 13 : 5;
+  const hands = [[],[],[],[]];
+  for (let p = 0; p < 4; p++) hands[p] = d.splice(0, deal);
 
-function buildInitialGameState(roomPlayers) {
-  const d = createDeck();
-  const h = [[],[],[],[]];
-  const initDeal = settings.trumpRule === '13' ? 13 : 5;
-  for (let p = 0; p < 4; p++) h[p] = d.splice(0, initDeal);
-  const myNm = document.getElementById('player-name').value.trim() || playerName;
-  playerName = myNm;
-  localStorage.setItem('dp_name', myNm);
-  const names = [myNm, 'Neha', 'Priya', 'Vikram'];
+  const nm = document.getElementById('player-name').value.trim() || playerName;
+  playerName = nm; localStorage.setItem('dp_name', nm);
+  const names = [nm, 'Neha', 'Priya', 'Vikram'];
   if (roomPlayers) {
     const arr = Object.values(roomPlayers);
     const tA = arr.filter(p => p.team === 'A').map(p => p.name);
@@ -915,356 +724,312 @@ function buildInitialGameState(roomPlayers) {
     if (tA[0]) names[0] = tA[0]; if (tB[0]) names[1] = tB[0];
     if (tA[1]) names[2] = tA[1]; if (tB[1]) names[3] = tB[1];
   }
-  const startSeat = names.indexOf(myNm) !== -1 ? names.indexOf(myNm) : 0;
+  const startSeat = names.indexOf(nm) !== -1 ? names.indexOf(nm) : 0;
   return {
-    names, deck: d, hands: h, trump: null, remainingDealt: (initDeal === 13),
-    trick: [], lastTrick: null, lastTrickWinner: null, turn: startSeat, leadSuit: null,
-    dehleSuits: [[], []], pendingDehlaSuits: [], tablePileCards: [], pendingOwnerPlayer: null,
+    names, deck: d, hands, trump: null, remainingDealt: (deal === 13),
+    trick: [], lastTrick: null, lastWinner: null,
+    turn: startSeat, leadSuit: null,
+    dehle: [[], []], pendingDehla: [], pendingOwner: null,
     haath: [0, 0], finished: false
   };
 }
 
-function applyGameState(st) {
-  if (!st) return;
-  clearAllTimers();
-  isPlayingLock = false;
-  NAMES = st.names || NAMES; deck = st.deck || []; hands = st.hands || [[],[],[],[]];
-  trump = st.trump || null; remainingDealt = !!st.remainingDealt;
-  trick = st.trick || []; lastTrick = st.lastTrick || null;
-  lastTrickWinner = st.lastTrickWinner !== undefined ? st.lastTrickWinner : null;
-  turn = (typeof st.turn === 'number') ? st.turn : 0;
-  leadSuit = st.leadSuit || null;
-  dehleSuits = st.dehleSuits || [[], []]; pendingDehlaSuits = st.pendingDehlaSuits || [];
-  tablePileCards = st.tablePileCards || [];
-  pendingOwnerPlayer = st.pendingOwnerPlayer !== undefined ? st.pendingOwnerPlayer : null;
-  haath = st.haath || [0, 0];
-  const myIdx = NAMES.indexOf(playerName);
-  mySeat = myIdx !== -1 ? myIdx : -1;
-  document.getElementById('lbl-my-name').innerHTML = mySeat === -1 ? `👀 Spectator` : `${NAMES[mySeat]}${kotCount>0?' 👑':''}`;
-  document.getElementById('recap-btn').disabled = !lastTrick;
-  updateTrumpDisplay(); renderTrick(); updateScoreUI(); renderHand();
-  if (st.finished) { finishRound(true); return; }
-  scheduleNextTurn();
-}
+function sync() { if (isOnline && window.fbPushState && G) window.fbPushState(currentRoom, G); }
 
-function syncOnline() {
-  if (!isOnlineRoom || !window.fbPushGameState) return;
-  window.fbPushGameState(currentRoom, {
-    names: NAMES, deck, hands, trump, remainingDealt, trick, lastTrick, lastTrickWinner,
-    turn, leadSuit, dehleSuits, pendingDehlaSuits, tablePileCards, pendingOwnerPlayer, haath, finished: false
+function renderAll() {
+  if (!G) return;
+  for (let i = 0; i < 4; i++) {
+    const nmEl = document.getElementById(`nm-${i}`);
+    if (nmEl) nmEl.textContent = `${G.names[i]} (${i===0||i===2?'A':'B'})`;
+    const seatEl = document.getElementById(`seat-${i}`);
+    if (seatEl) seatEl.classList.toggle('active', G.turn === i && G.trick.length < 4);
+  }
+  document.getElementById('sc-a').textContent = (G.dehle[0] || []).length;
+  document.getElementById('sc-b').textContent = (G.dehle[1] || []).length;
+  document.getElementById('hd-a').textContent = G.haath[0] || 0;
+  document.getElementById('hd-b').textContent = G.haath[1] || 0;
+  document.getElementById('lbl-coins').textContent = coins;
+  document.getElementById('recap-btn').disabled = !G.lastTrick;
+
+  // Dehla corners
+  const fmt = (arr) => (arr && arr.length) ? arr.map(s=>`<span class="mini-dehla ${(s==='♥'||s==='♦')?'red':''}">10${s}</span>`).join('') : '<span style="font-size:10px;color:#aaa;">0</span>';
+  document.getElementById('cnt-a-top').textContent = (G.dehle[0]||[]).length;
+  document.getElementById('cnt-a-bot').textContent = (G.dehle[0]||[]).length;
+  document.getElementById('cnt-b-bot').textContent = (G.dehle[1]||[]).length;
+  document.getElementById('dl-a-top').innerHTML = fmt(G.dehle[0]);
+  document.getElementById('dl-a-bot').innerHTML = fmt(G.dehle[0]);
+  document.getElementById('dl-b-bot').innerHTML = fmt(G.dehle[1]);
+
+  // Trump box
+  const tb = document.getElementById('trump-box');
+  if (G.trump) {
+    document.getElementById('ts-suit').textContent = G.trump;
+    document.getElementById('ts-suit').style.color = (G.trump==='♥'||G.trump==='♦') ? '#ff6b6b' : '#fff';
+    document.getElementById('ts-name').textContent = SUIT_NAMES[G.trump];
+    tb.style.display = 'block';
+  } else tb.style.display = 'none';
+
+  // Pending box
+  const pb = document.getElementById('pending-box');
+  if (G.pendingDehla && G.pendingDehla.length > 0 && G.pendingOwner !== null) {
+    pb.textContent = `🔥 Pile: ${G.pendingDehla.map(s=>'10'+s).join(' ')} (${G.names[G.pendingOwner]} ko agli sar!)`;
+    pb.style.display = 'block';
+  } else pb.style.display = 'none';
+
+  // Trick zone (strict cross positions tc-0, tc-1, tc-2, tc-3)
+  const tz = document.getElementById('trick-zone');
+  tz.innerHTML = '';
+  (G.trick || []).forEach(t => {
+    const d = document.createElement('div');
+    const red = (t.card.s === '♥' || t.card.s === '♦');
+    d.className = `card trick-card tc-${t.player} ${red?'red':'black'} ${t.card.r==='10'?'ten':''}`;
+    d.innerHTML = cardHtml(t.card);
+    tz.appendChild(d);
+  });
+
+  // My hand
+  const handEl = document.getElementById('my-hand');
+  handEl.innerHTML = '';
+  if (mySeat === -1) {
+    handEl.innerHTML = '<div style="padding:12px;color:#b8e0c9;font-size:12px;width:100%;text-align:center;">👀 Spectator Mode</div>';
+    return;
+  }
+  const myCards = (G.hands[mySeat] || []).slice().sort((a,b) => a.s===b.s ? RANK_VAL[b.r]-RANK_VAL[a.r] : a.s.localeCompare(b.s));
+  const hasLead = G.leadSuit && myCards.some(c => c.s === G.leadSuit);
+  myCards.forEach(c => {
+    const origIdx = G.hands[mySeat].findIndex(x => x.s === c.s && x.r === c.r);
+    const d = document.createElement('div');
+    const red = (c.s === '♥' || c.s === '♦');
+    const locked = (G.turn === mySeat && hasLead && c.s !== G.leadSuit);
+    d.className = `card ${red?'red':'black'} ${c.r==='10'?'ten':''} ${locked?'locked':''}`;
+    d.innerHTML = cardHtml(c);
+    d.onclick = () => playCard(mySeat, origIdx);
+    handEl.appendChild(d);
   });
 }
 
-function openWaitingRoom(roomName, sCoins, pVal) {
-  currentRoom = roomName.trim().toUpperCase(); isOnlineRoom = true;
+function advanceFlow() {
+  clearTimers();
+  if (!G || G.finished) return;
+  if (G.trick.length === 4) {
+    let w = G.trick[0];
+    for (const t of G.trick) if (cardPower(t.card) > cardPower(w.card)) w = t;
+    let s = 3;
+    document.getElementById('status-text').textContent = `${G.names[w.player]} ki sar! (${s}s)`;
+    trickTimer = setInterval(() => {
+      s--;
+      if (s > 0) document.getElementById('status-text').textContent = `${G.names[w.player]} ki sar! (${s}s)`;
+      else { clearInterval(trickTimer); trickTimer = null; resolveTrick(); }
+    }, 1000);
+    return;
+  }
+
+  document.getElementById('status-text').textContent = G.turn === mySeat ? 'Aapki baari! Patta chaliye.' : `${G.names[G.turn]} ki baari...`;
+  if (!isOnline && G.turn !== mySeat) {
+    document.getElementById('turn-timer-pill').style.display = 'none';
+    aiTimer = setTimeout(() => {
+      const h = G.hands[G.turn];
+      if (!h || !h.length) return;
+      let idx = G.leadSuit ? h.findIndex(c => c.s === G.leadSuit) : 0;
+      if (idx === -1) idx = 0;
+      playCard(G.turn, idx);
+    }, 650);
+  } else if (G.turn === mySeat) {
+    const limit = parseInt(settings.turnTimer, 10) || 0;
+    const pill = document.getElementById('turn-timer-pill');
+    if (limit > 0) {
+      turnSecs = limit; pill.style.display = 'inline-block'; pill.textContent = `⏱️ ${turnSecs}s`;
+      turnTimer = setInterval(() => {
+        turnSecs--; pill.textContent = `⏱️ ${turnSecs}s`;
+        if (turnSecs <= 0) {
+          clearInterval(turnTimer); turnTimer = null;
+          const h = G.hands[mySeat];
+          if (h && h.length) {
+            let idx = G.leadSuit ? h.findIndex(c => c.s === G.leadSuit) : 0;
+            if (idx === -1) idx = 0;
+            toast('⏱️ Auto-play!'); playCard(mySeat, idx);
+          }
+        }
+      }, 1000);
+    } else pill.style.display = 'none';
+  } else {
+    document.getElementById('turn-timer-pill').style.display = 'none';
+  }
+}
+
+function playCard(player, idx) {
+  if (!G || busy || G.finished || G.turn !== player || G.trick.length >= 4) return;
+  const h = G.hands[player];
+  if (!h || !h[idx]) return;
+  const card = h[idx];
+
+  if (G.leadSuit && card.s !== G.leadSuit) {
+    if (h.some(c => c.s === G.leadSuit)) {
+      if (player === mySeat) toast(`❌ Aapke paas ${SUIT_NAMES[G.leadSuit]} ${G.leadSuit} hai!`);
+      return;
+    } else if (!G.trump) {
+      G.trump = card.s; sfx('trump');
+      toast(`🎺 ${G.names[player]} ne ${SUIT_NAMES[G.trump]} ${G.trump} TRUMP banaya!`);
+    }
+  }
+
+  busy = true;
+  clearTimers();
+  sfx('card');
+  h.splice(idx, 1);
+  if (!G.leadSuit) G.leadSuit = card.s;
+  G.trick.push({ player, card });
+  if (G.trick.length < 4) G.turn = (player + 1) % 4;
+  busy = false;
+
+  renderAll();
+  sync();
+  advanceFlow();
+}
+
+function resolveTrick() {
+  if (!G || G.trick.length < 4) return;
+  let w = G.trick[0];
+  for (const t of G.trick) if (cardPower(t.card) > cardPower(w.card)) w = t;
+  const wp = w.player, wt = (wp === 0 || wp === 2) ? 0 : 1;
+  G.haath[wt]++;
+  G.lastTrick = G.trick.map(t => ({ player: t.player, card: { ...t.card } }));
+  G.lastWinner = wp;
+
+  const tens = G.trick.filter(t => t.card.r === '10').map(t => t.card.s);
+  if (settings.dehlaRule === '1sar') {
+    if (tens.length) { G.dehle[wt].push(...tens); dehlaPop(tens, G.names[wp]); }
+  } else {
+    if (tens.length) { G.pendingDehla.push(...tens); G.pendingOwner = wp; }
+    else if (G.pendingDehla.length) {
+      if (wp === G.pendingOwner) {
+        G.dehle[wt].push(...G.pendingDehla); dehlaPop(G.pendingDehla.slice(), G.names[wp]);
+        G.pendingDehla = []; G.pendingOwner = null;
+      } else {
+        G.pendingOwner = wp; toast(`🛑 ${G.names[wp]} ne sar kaat li!`);
+      }
+    }
+  }
+
+  G.trick = []; G.leadSuit = null;
+
+  // Deal remaining 8 cards once trump is opened or first 5 tricks finish
+  if (!G.remainingDealt && (G.trump || G.hands[0].length === 0)) {
+    G.remainingDealt = true;
+    for (let p = 0; p < 4; p++) G.hands[p].push(...G.deck.splice(0, 8));
+    toast('Baaki 8-8 patte baant diye gaye!');
+  }
+
+  // Round over
+  if (G.remainingDealt && G.hands[0].length === 0) {
+    if (G.pendingDehla.length) {
+      G.dehle[wt].push(...G.pendingDehla); G.pendingDehla = []; G.pendingOwner = null;
+    }
+    G.finished = true;
+    renderAll(); sync(); finishRound(false); return;
+  }
+
+  G.turn = wp;
+  renderAll(); sync(); advanceFlow();
+}
+
+function finishRound(remote) {
+  clearTimers();
+  const dVal = pot / 4, aD = (G.dehle[0]||[]).length, bD = (G.dehle[1]||[]).length;
+  let title = '', delta = 0, kot = false;
+  if (aD === 4) { delta = pot / 2; title = '👑 GRAND KOT! Team A Jeeti!'; kot = true; }
+  else if (aD === 3) { delta = dVal / 2; title = '🏆 Team A Jeeti (3 Dehle)'; }
+  else if (bD === 4) { delta = -(pot / 4); title = '😢 Team B ne KOT kiya'; }
+  else if (bD === 3) { delta = -(dVal / 2); title = 'Team B Jeeti (3 Dehle)'; }
+  else if (G.haath[0] >= 7) { delta = dVal / 2; title = '⚔️ Tie! Team A Jeeti'; }
+  else { delta = -(dVal / 2); title = 'Tie! Team B Jeeti'; }
+
+  document.getElementById('res-badge').style.display = kot ? 'block' : 'none';
+  if (kot) { sfx('kot'); confetti(); if (!remote) { kotCount++; localStorage.setItem('dp_kot_count', String(kotCount)); } }
+  if (!remote) {
+    coins += delta;
+    const entry = { room: currentRoom, title, delta, date: new Date().toLocaleDateString('en-IN') };
+    matchHistory.push(entry); localStorage.setItem('dp_history', JSON.stringify(matchHistory));
+    [G.names[1], G.names[3]].forEach(o => { if (o) playerLedger[o] = (playerLedger[o]||0) + delta/2; });
+    localStorage.setItem('dp_ledger', JSON.stringify(playerLedger));
+    if (window.fbSaveHistory) window.fbSaveHistory({ ...entry, player: playerName });
+  }
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-desc').innerHTML = `Round: <b>${delta>=0?'+':''}${delta}</b> | Total: <b>${coins} Coins</b>`;
+  document.getElementById('result-modal').style.display = 'flex';
+  window._lastResult = `🃏 Dehla Pakad (${currentRoom}): ${title}! Coins: ${coins}`;
+}
+
+function renderHistory() {
+  const pl = document.getElementById('player-ledger-container'), keys = Object.keys(playerLedger);
+  pl.innerHTML = keys.length ? `<table class="history-table"><tr><th>Player</th><th>Net Coins</th></tr>${keys.map(k=>`<tr><td>${k}</td><td class="${playerLedger[k]>=0?'profit':'loss'}">${playerLedger[k]>=0?'+':''}${playerLedger[k]}</td></tr>`).join('')}</table>` : '<div class="list-item"><span style="color:#bbb;">Koi record nahi.</span></div>';
+  const hc = document.getElementById('history-container');
+  hc.innerHTML = matchHistory.length ? `<table class="history-table"><tr><th>Room</th><th>Result</th><th>Coins</th></tr>${matchHistory.slice().reverse().slice(0,12).map(h=>`<tr><td>${h.room}</td><td>${h.title}</td><td class="${h.delta>=0?'profit':'loss'}">${h.delta>=0?'+':''}${h.delta}</td></tr>`).join('')}</table>` : '<div class="list-item"><span style="color:#bbb;">Koi match nahi.</span></div>';
+  document.getElementById('profile-crown').innerHTML = kotCount > 0 ? `<span class="kot-badge">👑 KOT KING (${kotCount})</span>` : 'Clean Engine • Real HD Cards • Auto-Mute BGM';
+}
+
+function goLobby() {
+  clearTimers(); stopBGM();
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('waiting-room').style.display = 'none';
+  document.getElementById('result-modal').style.display = 'none';
+  document.getElementById('lobby').style.display = 'flex';
+  renderHistory();
+}
+
+function startBotGame() {
+  isOnline = false; mySeat = 0; currentRoom = 'AI-BOT';
+  document.getElementById('lbl-room').textContent = 'AI-BOT';
+  document.getElementById('lbl-pot').textContent = '100';
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  G = createInitialState(null);
+  startBGM(); renderAll(); advanceFlow();
+}
+
+function openWaiting(rName, sCoins, pVal) {
+  currentRoom = rName.trim().toUpperCase(); isOnline = true;
   startCoins = sCoins; coins = sCoins; pot = pVal;
   document.getElementById('lobby').style.display = 'none';
-  document.getElementById('game').style.display = 'none';
   document.getElementById('waiting-room').style.display = 'flex';
   document.getElementById('wr-room-name').textContent = currentRoom;
   document.getElementById('wr-coins').textContent = sCoins;
   document.getElementById('wr-pot').textContent = pVal;
-  if (window.fbWatchRoom) {
-    window.fbWatchRoom(currentRoom, (room) => {
-      if (!room) return;
-      window._lastRoomPlayers = room.players || {};
-      document.getElementById('wr-host').textContent = room.host || '—';
-      document.getElementById('wr-start-btn').style.display = (room.host === playerName) ? 'block' : 'none';
-      const players = Object.values(room.players || {});
-      const tA = players.filter(p => p.team === 'A'), tB = players.filter(p => p.team === 'B');
-      document.getElementById('wr-ta-cnt').textContent = tA.length;
-      document.getElementById('wr-tb-cnt').textContent = tB.length;
-      document.getElementById('wr-team-a').innerHTML = tA.length ? tA.map(p=>`<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
-      document.getElementById('wr-team-b').innerHTML = tB.length ? tB.map(p=>`<div>• ${p.name}</div>`).join('') : '<div style="color:#aaa;text-align:center;">Khali</div>';
-      document.getElementById('wr-players-list').innerHTML = players.map(p => {
-        const isMe = p.name === playerName;
-        const badge = p.role === 'spectator' ? '👀 Spectator' : `Team ${p.team}`;
-        const act = isMe ? `<button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">Team A</button> <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">Team B</button>` : `<button class="small-btn green" onclick="alert('Request sent to ${p.name}!')">Team Up</button>`;
-        return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> (${badge})</span><span>${act}</span></div>`;
-      }).join('');
-      if (room.status === 'playing' && document.getElementById('game').style.display !== 'flex') enterOnlineGame();
-    });
-  }
+  if (window.fbWatchRoom) window.fbWatchRoom(currentRoom, (room) => {
+    if (!room) return;
+    window._lastPlayers = room.players || {};
+    document.getElementById('wr-host').textContent = room.host || '—';
+    document.getElementById('wr-start-btn').style.display = room.host === playerName ? 'block' : 'none';
+    const arr = Object.values(room.players || {});
+    const tA = arr.filter(p=>p.team==='A'), tB = arr.filter(p=>p.team==='B');
+    document.getElementById('wr-ta-cnt').textContent = tA.length;
+    document.getElementById('wr-tb-cnt').textContent = tB.length;
+    document.getElementById('wr-team-a').innerHTML = tA.map(p=>`<div>• ${p.name}</div>`).join('') || '—';
+    document.getElementById('wr-team-b').innerHTML = tB.map(p=>`<div>• ${p.name}</div>`).join('') || '—';
+    document.getElementById('wr-players-list').innerHTML = arr.map(p => `<div class="list-item"><span><span class="dot"></span>${p.name} (${p.team})</span>${p.name===playerName?`<span><button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">A</button> <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">B</button></span>`:''}</div>`).join('');
+    if (room.status === 'playing' && document.getElementById('game').style.display !== 'flex') enterOnline();
+  });
 }
 
-function enterOnlineGame() {
-  document.getElementById('lobby').style.display = 'none';
+function enterOnline() {
   document.getElementById('waiting-room').style.display = 'none';
+  document.getElementById('lobby').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
   document.getElementById('lbl-room').textContent = currentRoom;
   document.getElementById('lbl-pot').textContent = pot;
   if (window.startWebRTCVoice) window.startWebRTCVoice(currentRoom, playerName);
-  if (window.fbWatchGameState) window.fbWatchGameState(currentRoom, applyGameState);
-  if (window.fbWatchQuickChat) window.fbWatchQuickChat(currentRoom, (c) => showChatBubble(c.seat, c.msg));
+  if (window.fbWatchState) window.fbWatchState(currentRoom, (st) => {
+    G = st;
+    const idx = (G.names || []).indexOf(playerName);
+    mySeat = idx !== -1 ? idx : -1;
+    renderAll();
+    if (G.finished) finishRound(true); else advanceFlow();
+  });
+  if (window.fbWatchChat) window.fbWatchChat(currentRoom, (c) => {
+    const el = document.getElementById(`cb-${c.seat}`); if (!el) return;
+    el.textContent = c.msg; el.style.display = 'block'; setTimeout(()=>{el.style.display='none';}, 2500);
+  });
   startBGM();
-}
-
-function enterBotGame() {
-  isOnlineRoom = false; mySeat = 0; currentRoom = 'AI-BOT';
-  playerName = document.getElementById('player-name').value.trim() || 'Player 1';
-  localStorage.setItem('dp_name', playerName);
-  NAMES = [playerName, 'Neha', 'Priya', 'Vikram'];
-  document.getElementById('lbl-room').textContent = 'AI-BOT';
-  document.getElementById('lbl-pot').textContent = 100;
-  document.getElementById('lobby').style.display = 'none';
-  document.getElementById('game').style.display = 'flex';
-  startBGM();
-  nextRound();
-}
-
-function createDeck() {
-  const d = [];
-  for (const s of SUITS) for (const r of RANKS) d.push({ s, r });
-  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
-  return d;
-}
-
-function highlightTurn() {
-  SEAT_IDS.forEach((id, i) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', i === turn); });
-}
-
-function updateTrumpDisplay() {
-  const box = document.getElementById('trump-side-box');
-  if (!trump) { box.style.display = 'none'; return; }
-  document.getElementById('ts-suit').textContent = trump;
-  document.getElementById('ts-suit').style.color = (trump === '♥' || trump === '♦') ? '#ff6b6b' : '#ffffff';
-  document.getElementById('ts-name').textContent = SUIT_NAMES[trump];
-  box.style.display = 'block';
-}
-
-function renderDehlaCorners() {
-  const fmt = (arr) => arr.length ? arr.map(s => `<span class="mini-dehla ${(s==='♥'||s==='♦')?'red':''}">10${s}</span>`).join('') : '<span style="font-size:10px;color:#bbb;">0</span>';
-  document.getElementById('cnt-a-top').textContent = (dehleSuits[0] || []).length;
-  document.getElementById('cnt-a-bottom').textContent = (dehleSuits[0] || []).length;
-  document.getElementById('cnt-b-bottom').textContent = (dehleSuits[1] || []).length;
-  document.getElementById('dl-a-top').innerHTML = fmt(dehleSuits[0] || []);
-  document.getElementById('dl-a-bottom').innerHTML = fmt(dehleSuits[0] || []);
-  document.getElementById('dl-b-bottom').innerHTML = fmt(dehleSuits[1] || []);
-  const pBox = document.getElementById('pending-box');
-  if (pendingDehlaSuits.length > 0 && pendingOwnerPlayer !== null) {
-    pBox.innerHTML = `🔥 Pile: ${pendingDehlaSuits.map(s=>`10${s}`).join(' ')} (${tablePileCards.length})<br><span style="font-size:9px;">${NAMES[pendingOwnerPlayer]} ko agli sar jeetni hogi!</span>`;
-    pBox.style.display = 'block';
-  } else pBox.style.display = 'none';
-}
-
-function nextRound() {
-  clearAllTimers();
-  isPlayingLock = false;
-  document.getElementById('result-modal').style.display = 'none';
-  const st = buildInitialGameState(null);
-  st.names = NAMES;
-  applyGameState(st);
-  if (isOnlineRoom) syncOnline();
-}
-
-function renderHand() {
-  const el = document.getElementById('my-hand'); el.innerHTML = '';
-  if (mySeat === -1) { el.innerHTML = `<div style="padding:12px;font-size:12px;color:#b8e0c9;text-align:center;width:100%;">👀 Spectator Mode</div>`; return; }
-  const myCards = (hands[mySeat] || []).slice().sort((a,b)=>a.s===b.s?RANK_VAL[b.r]-RANK_VAL[a.r]:a.s.localeCompare(b.s));
-  const hasLead = leadSuit && myCards.some(c => c.s === leadSuit);
-  myCards.forEach((c) => {
-    const origIdx = hands[mySeat].findIndex(x => x.s === c.s && x.r === c.r);
-    const div = document.createElement('div');
-    div.className = `card ${c.r==='10'?'ten':''} ${(turn===mySeat&&hasLead&&c.s!==leadSuit)?'locked':''}`;
-    div.innerHTML = renderCardInner(c);
-    div.addEventListener('click', () => playCard(mySeat, origIdx));
-    el.appendChild(div);
-  });
-}
-
-function cardPower(c) {
-  if (!c) return 0;
-  if (trump && c.s === trump) return 1000 + RANK_VAL[c.r];
-  if (leadSuit && c.s === leadSuit) return 500 + RANK_VAL[c.r];
-  return RANK_VAL[c.r];
-}
-
-function playCard(player, idx) {
-  if (isPlayingLock || turn !== player || trick.length >= 4 || idx < 0) return;
-  const card = hands[player] && hands[player][idx];
-  if (!card) return;
-  if (leadSuit && card.s !== leadSuit) {
-    if (hands[player].some(c => c.s === leadSuit)) {
-      if (player === mySeat) showAlert(`❌ Cheating nahi! Aapke paas ${SUIT_NAMES[leadSuit]} ${leadSuit} hai.`);
-      return;
-    } else if (!trump) {
-      trump = card.s; updateTrumpDisplay(); playSfx('trump');
-      showAlert(`🎺 ${NAMES[player]} ne ${SUIT_NAMES[trump]} ${trump} TRUMP banaya!`);
-    }
-  }
-  isPlayingLock = true;
-  if (turnInterval) { clearInterval(turnInterval); turnInterval = null; }
-  playSfx('card');
-  hands[player].splice(idx, 1);
-  if (!leadSuit) leadSuit = card.s;
-  trick.push({ player, card });
-  renderTrick(); renderHand();
-
-  if (trick.length === 4) {
-    syncOnline();
-    let winPreview = trick[0];
-    for (const t of trick) if (cardPower(t.card) > cardPower(winPreview.card)) winPreview = t;
-    let secs = 4;
-    document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte: ${secs}s`;
-    if (holdTimer) clearInterval(holdTimer);
-    holdTimer = setInterval(() => {
-      secs--;
-      if (secs > 0) document.getElementById('status-text').textContent = `${NAMES[winPreview.player]} ki sar! Patte: ${secs}s`;
-      else { clearInterval(holdTimer); holdTimer = null; isPlayingLock = false; resolveTrick(); }
-    }, 1000);
-  } else {
-    turn = (player + 1) % 4;
-    isPlayingLock = false;
-    syncOnline();
-    scheduleNextTurn();
-  }
-}
-
-function aiPlay() {
-  if (isPlayingLock || trick.length >= 4) return;
-  const h = hands[turn];
-  if (!h || !h.length) return;
-  let idx = leadSuit ? h.findIndex(c => c.s === leadSuit) : 0;
-  if (idx === -1) idx = 0;
-  playCard(turn, idx);
-}
-
-function renderTrick() {
-  const zone = document.getElementById('trick-zone'); zone.innerHTML = '';
-  if (tablePileCards.length > 0) {
-    const sc = Math.min(tablePileCards.length, 4);
-    for (let i = 0; i < sc; i++) {
-      const pc = tablePileCards[tablePileCards.length - sc + i];
-      const div = document.createElement('div');
-      div.className = `card pile-card ${pc.r==='10'?'ten':''}`;
-      div.style.transform = `rotate(${(i-1.5)*6}deg) scale(0.7)`;
-      div.innerHTML = renderCardInner(pc);
-      zone.appendChild(div);
-    }
-  }
-  trick.forEach(t => {
-    const div = document.createElement('div');
-    div.className = `card trick-card tc-${t.player} ${t.card.r==='10'?'ten':''}`;
-    div.innerHTML = renderCardInner(t.card);
-    zone.appendChild(div);
-  });
-}
-
-function resolveTrick() {
-  let win = trick[0];
-  for (const t of trick) if (cardPower(t.card) > cardPower(win.card)) win = t;
-  const winPlayer = win.player, winTeam = (winPlayer === 0 || winPlayer === 2) ? 0 : 1;
-  haath[winTeam]++;
-  lastTrick = trick.map(t => ({ player: t.player, card: { ...t.card } }));
-  lastTrickWinner = winPlayer;
-  document.getElementById('recap-btn').disabled = false;
-
-  const tensInTrick = trick.filter(t => t.card.r === '10').map(t => t.card.s);
-
-  if (settings.dehlaRule === '1sar') {
-    if (tensInTrick.length > 0) {
-      dehleSuits[winTeam].push(...tensInTrick);
-      showDehlaCelebration(tensInTrick, NAMES[winPlayer]);
-    }
-  } else {
-    if (tensInTrick.length > 0) {
-      pendingDehlaSuits.push(...tensInTrick);
-      tablePileCards.push(...trick.map(t => t.card));
-      pendingOwnerPlayer = winPlayer;
-    } else if (pendingDehlaSuits.length > 0) {
-      tablePileCards.push(...trick.map(t => t.card));
-      if (winPlayer === pendingOwnerPlayer) {
-        dehleSuits[winTeam].push(...pendingDehlaSuits);
-        showDehlaCelebration(pendingDehlaSuits.slice(), NAMES[winPlayer]);
-        pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
-      } else {
-        pendingOwnerPlayer = winPlayer;
-        showAlert(`🛑 ${NAMES[winPlayer]} ne sar kaat li!`);
-      }
-    }
-  }
-  trick = []; leadSuit = null;
-
-  if (!remainingDealt && (trump || (hands[0] && hands[0].length === 0))) {
-    remainingDealt = true;
-    for (let p = 0; p < 4; p++) hands[p].push(...deck.splice(0, 8));
-    showAlert('Baaki 8-8 patte sabko baant diye gaye!');
-  }
-  if ((hands[0] && hands[0].length === 0) && remainingDealt && pendingDehlaSuits.length > 0) {
-    dehleSuits[winTeam].push(...pendingDehlaSuits);
-    showDehlaCelebration(pendingDehlaSuits.slice(), NAMES[winPlayer]);
-    pendingDehlaSuits = []; tablePileCards = []; pendingOwnerPlayer = null;
-  }
-
-  renderTrick(); updateScoreUI();
-  if (hands[0] && hands[0].length === 0 && remainingDealt) { finishRound(false); return; }
-  turn = winPlayer;
-  renderHand();
-  syncOnline();
-  scheduleNextTurn();
-}
-
-function finishRound(fromRemote) {
-  clearAllTimers();
-  const dehlaVal = pot / 4, myD = dehleSuits[0].length, oppD = dehleSuits[1].length;
-  let title = '', delta = 0, isKotWin = false;
-  if (myD === 4) { delta = pot / 2; title = '👑 GRAND KOT! Team A Jeeti!'; isKotWin = true; }
-  else if (myD === 3) { delta = dehlaVal / 2; title = '🏆 Team A Jeeti (3 Dehle)'; }
-  else if (oppD === 4) { delta = -(pot / 4); title = '😢 Team B ne KOT kiya'; }
-  else if (oppD === 3) { delta = -(dehlaVal / 2); title = 'Team B Jeeti (3 Dehle)'; }
-  else if (haath[0] >= 7) { delta = dehlaVal / 2; title = '⚔️ Tie! Team A Jeeti'; }
-  else { delta = -(dehlaVal / 2); title = 'Tie! Team B Jeeti'; }
-
-  document.getElementById('res-suit-badge').style.display = isKotWin ? 'block' : 'none';
-  if (isKotWin) {
-    playSfx('kot'); launchConfetti();
-    if (!fromRemote) { kotCount++; localStorage.setItem('dp_kot_count', String(kotCount)); }
-  }
-
-  if (!fromRemote) {
-    coins += delta;
-    const entry = { room: currentRoom, title, delta, date: new Date().toLocaleDateString('en-IN') };
-    matchHistory.push(entry); localStorage.setItem('dp_history', JSON.stringify(matchHistory));
-    [NAMES[1], NAMES[3]].forEach(opp => {
-      if (!opp) return;
-      playerLedger[opp] = (playerLedger[opp] || 0) + (delta / 2);
-    });
-    localStorage.setItem('dp_ledger', JSON.stringify(playerLedger));
-    if (window.fbSaveHistory) window.fbSaveHistory({ ...entry, player: playerName });
-    if (isOnlineRoom && window.fbPushGameState) {
-      window.fbPushGameState(currentRoom, {
-        names: NAMES, deck, hands, trump, remainingDealt, trick, lastTrick, lastTrickWinner,
-        turn, leadSuit, dehleSuits, pendingDehlaSuits, tablePileCards, pendingOwnerPlayer, haath, finished: true
-      });
-    }
-  }
-  updateScoreUI();
-  document.getElementById('res-title').textContent = title;
-  document.getElementById('res-desc').innerHTML = `Starting: ${startCoins} | Round: <b>${delta>=0?'+':''}${delta}</b> | Total: <b>${coins} Coins</b>${isKotWin?'<br><span class="kot-badge">👑🧥 Royal KOT Suit Awarded!</span>':''}`;
-  document.getElementById('result-modal').style.display = 'flex';
-  window._lastResultText = `🃏 Dehla Pakad (${currentRoom}): ${title}! Mere coins: ${delta>=0?'+':''}${delta} (Total: ${coins})`;
-}
-
-function updateScoreUI() {
-  document.getElementById('sc-a').textContent = (dehleSuits[0] || []).length;
-  document.getElementById('sc-b').textContent = (dehleSuits[1] || []).length;
-  document.getElementById('hd-a').textContent = haath[0] || 0;
-  document.getElementById('hd-b').textContent = haath[1] || 0;
-  document.getElementById('lbl-coins').textContent = coins;
-  renderDehlaCorners();
-}
-
-function openRecap() {
-  if (!lastTrick) return;
-  const grid = document.getElementById('recap-grid'); grid.innerHTML = '';
-  document.getElementById('recap-winner').textContent = `Sar Jeeti: ${NAMES[lastTrickWinner]}`;
-  lastTrick.forEach(t => {
-    const item = document.createElement('div');
-    item.className = `recap-item ${t.player===lastTrickWinner?'winner':''}`;
-    item.innerHTML = `<div style="font-size:11px;font-weight:700;">${NAMES[t.player]}</div><div class="card ${t.card.r==='10'?'ten':''}">${renderCardInner(t.card)}</div>`;
-    grid.appendChild(item);
-  });
-  document.getElementById('recap-modal').style.display = 'flex';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1276,54 +1041,31 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('set-bgm').value = settings.bgm;
   renderHistory();
 
-  document.getElementById('btn-google-login').addEventListener('click', () => {
-    if (window.fbGoogleLogin) window.fbGoogleLogin((user) => {
-      playerName = user.displayName || 'Player';
-      localStorage.setItem('dp_name', playerName);
-      document.getElementById('player-name').value = playerName;
-      document.getElementById('auth-status').textContent = `✅ Logged in: ${playerName} (Google)`;
-      if (window.fbSetPresence) window.fbSetPresence(playerName);
-    });
+  document.querySelectorAll('.nav-tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const id = t.getAttribute('data-tab');
+    ['tab-play','tab-online','tab-history','tab-settings'].forEach(k => document.getElementById(k).style.display = k===id?'block':'none');
+    if (id==='tab-history') renderHistory();
+  });
+
+  document.getElementById('btn-google-login').onclick = () => window.fbGoogleLogin && window.fbGoogleLogin(u => {
+    playerName = u.displayName || 'Player'; localStorage.setItem('dp_name', playerName);
+    document.getElementById('player-name').value = playerName;
+    document.getElementById('auth-status').textContent = `✅ ${playerName}`;
+    window.fbSetPresence && window.fbSetPresence(playerName);
   });
 
   setTimeout(() => {
-    if (window.fbSetPresence) window.fbSetPresence(playerName);
-    if (window.fbWatchOnline) {
-      window.fbWatchOnline((players) => {
-        const list = Object.values(players).filter(p => p && p.online);
-        document.getElementById('online-count').textContent = list.length;
-        const wl = document.getElementById('worldwide-list');
-        wl.innerHTML = list.length ? list.map(p => {
-          const isMe = p.name === playerName;
-          return `<div class="list-item"><span><span class="dot on"></span><b>${p.name}</b> ${isMe?'(You)':''}</span>${isMe?'':`<button class="small-btn green" onclick="if(window.fbSendInvite) window.fbSendInvite('${playerName}','${p.name}','${currentRoom}'); alert('Invite sent to ${p.name}!');">Invite</button>`}</div>`;
-        }).join('') : '<div class="list-item"><span style="color:#bbb;">Koi aur online nahi hai.</span></div>';
-      });
-    }
-    if (window.fbWatchInvites) {
-      window.fbWatchInvites(playerName, (invs) => {
-        Object.entries(invs).forEach(([k, v]) => {
-          if (confirm(`${v.from} ne aapko Room "${v.room}" mein invite kiya hai! Join karein?`)) {
-            window.fbClearInvite(playerName, k);
-            window.fbJoinRoom(v.room, playerName, (room) => { if (room) openWaitingRoom(v.room, room.startCoins || 500, room.pot || 100); });
-          } else window.fbClearInvite(playerName, k);
-        });
-      });
-    }
-  }, 800);
-
-  document.querySelectorAll('.nav-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      const target = tab.getAttribute('data-tab');
-      ['tab-play','tab-online','tab-history','tab-settings'].forEach(id => {
-        document.getElementById(id).style.display = id === target ? 'block' : 'none';
-      });
-      if (target === 'tab-history') renderHistory();
+    window.fbSetPresence && window.fbSetPresence(playerName);
+    window.fbWatchOnline && window.fbWatchOnline(p => {
+      const list = Object.values(p).filter(x => x && x.online);
+      document.getElementById('online-count').textContent = list.length;
+      document.getElementById('worldwide-list').innerHTML = list.map(x => `<div class="list-item"><span><span class="dot"></span>${x.name}</span>${x.name===playerName?'(You)':`<button class="small-btn green" onclick="window.fbSendInvite('${playerName}','${x.name}','${currentRoom}');alert('Sent!')">Invite</button>`}</div>`).join('') || 'Koi online nahi';
     });
-  });
+  }, 700);
 
-  document.getElementById('btn-save-settings').addEventListener('click', () => {
+  document.getElementById('btn-save-settings').onclick = () => {
     settings = {
       dehlaRule: document.getElementById('set-dehla-rule').value,
       trumpRule: document.getElementById('set-trump-rule').value,
@@ -1332,89 +1074,76 @@ document.addEventListener('DOMContentLoaded', () => {
       bgm: document.getElementById('set-bgm').value
     };
     localStorage.setItem('dp_settings', JSON.stringify(settings));
-    if (settings.bgm === 'on' && document.getElementById('game').style.display === 'flex') startBGM(); else stopBGM();
-    showAlert('⚙️ Settings save ho gayi!');
-    playSfx('dehla');
+    if (settings.bgm === 'on') startBGM(); else stopBGM();
+    toast('⚙️ Settings Saved!');
+  };
+
+  document.getElementById('btn-mode-bot').onclick = startBotGame;
+  document.getElementById('btn-show-create').onclick = () => { document.getElementById('box-create').style.display='block'; document.getElementById('box-join').style.display='none'; };
+  document.getElementById('btn-show-join').onclick = () => { document.getElementById('box-join').style.display='block'; document.getElementById('box-create').style.display='none'; };
+  document.getElementById('btn-create-room').onclick = () => {
+    playerName = document.getElementById('player-name').value.trim() || 'Player 1'; localStorage.setItem('dp_name', playerName);
+    const r = document.getElementById('create-room-name').value.trim() || 'XYZ';
+    const sc = parseInt(document.getElementById('create-start-coins').value, 10);
+    const pv = parseInt(document.getElementById('create-pot').value, 10);
+    window.fbCreateRoom && window.fbCreateRoom(r, playerName, sc, pv);
+    openWaiting(r, sc, pv);
+  };
+  document.getElementById('btn-join-room').onclick = () => {
+    playerName = document.getElementById('player-name').value.trim() || 'Player 1'; localStorage.setItem('dp_name', playerName);
+    const r = document.getElementById('join-room-name').value.trim(); if (!r) return;
+    window.fbJoinRoom && window.fbJoinRoom(r, playerName, rm => rm ? openWaiting(r, rm.startCoins||500, rm.pot||100) : alert('Room nahi mila!'));
+  };
+  document.getElementById('wr-start-btn').onclick = () => {
+    const init = createInitialState(window._lastPlayers || {});
+    window.fbStartMatch && window.fbStartMatch(currentRoom, init);
+    enterOnline();
+  };
+  document.getElementById('wr-leave-btn').onclick = () => { window.fbLeaveRoom && window.fbLeaveRoom(currentRoom, playerName); goLobby(); };
+  document.getElementById('btn-share-game').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent('🃏 Aao Dehla Pakad khelte hain!')}`, '_blank');
+  document.getElementById('wr-share-btn').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(`🃏 Dehla Pakad Room "${currentRoom}" join karo!`)}`, '_blank');
+  document.getElementById('res-share-btn').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(window._lastResult || 'Dehla Pakad!')}`, '_blank');
+
+  document.querySelectorAll('.qc-btn').forEach(b => b.onclick = () => {
+    const m = b.getAttribute('data-msg');
+    const el = document.getElementById(`cb-${mySeat>=0?mySeat:0}`);
+    if (el) { el.textContent = m; el.style.display='block'; setTimeout(()=>{el.style.display='none';},2500); }
+    if (isOnline && window.fbSendChat) window.fbSendChat(currentRoom, mySeat>=0?mySeat:0, m);
   });
 
-  document.getElementById('btn-share-game').addEventListener('click', () => shareWhatsApp('🃏 Aao Dehla Pakad khelte hain! Install karo aur mere saath Online Table join karo.'));
-  document.getElementById('wr-share-btn').addEventListener('click', () => shareWhatsApp(`🃏 Dehla Pakad Room "${currentRoom}" join karo! Starting Coins: ${startCoins}, Pot: ${pot}.`));
-  document.getElementById('res-share-btn').addEventListener('click', () => shareWhatsApp(window._lastResultText || 'Dehla Pakad match khatam!'));
-
-  document.querySelectorAll('.qc-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      const msg = b.getAttribute('data-msg');
-      showChatBubble(mySeat >= 0 ? mySeat : 0, msg);
-      if (isOnlineRoom && window.fbSendQuickChat) window.fbSendQuickChat(currentRoom, mySeat >= 0 ? mySeat : 0, msg);
-    });
+  document.querySelectorAll('.spk-btn').forEach(btn => btn.onclick = e => {
+    e.stopPropagation(); activeVolSeat = parseInt(btn.getAttribute('data-seat'), 10);
+    document.getElementById('vol-name').textContent = (G && G.names[activeVolSeat]) || 'Player';
+    document.getElementById('vol-slider').value = seatVol[activeVolSeat];
+    document.getElementById('vol-val').textContent = seatVol[activeVolSeat];
+    document.getElementById('vol-modal').style.display = 'flex';
   });
-
-  document.getElementById('btn-mode-computer').addEventListener('click', enterBotGame);
-  document.getElementById('btn-show-create').addEventListener('click', () => {
-    document.getElementById('box-create').style.display = 'block'; document.getElementById('box-join').style.display = 'none';
-  });
-  document.getElementById('btn-show-join').addEventListener('click', () => {
-    document.getElementById('box-join').style.display = 'block'; document.getElementById('box-create').style.display = 'none';
-  });
-  document.getElementById('btn-create-room').addEventListener('click', () => {
-    playerName = document.getElementById('player-name').value.trim() || 'Player 1';
-    localStorage.setItem('dp_name', playerName);
-    const rName = document.getElementById('create-room-name').value.trim() || 'XYZ';
-    const sCoins = parseInt(document.getElementById('create-start-coins').value, 10);
-    const pVal = parseInt(document.getElementById('create-pot').value, 10);
-    if (window.fbCreateRoom) window.fbCreateRoom(rName, playerName, sCoins, pVal);
-    openWaitingRoom(rName, sCoins, pVal);
-  });
-  document.getElementById('btn-join-room').addEventListener('click', () => {
-    playerName = document.getElementById('player-name').value.trim() || 'Player 1';
-    localStorage.setItem('dp_name', playerName);
-    const rName = document.getElementById('join-room-name').value.trim();
-    if (!rName) { alert('Room name likhein!'); return; }
-    if (window.fbJoinRoom) window.fbJoinRoom(rName, playerName, (room) => {
-      if (room) openWaitingRoom(rName, room.startCoins || 500, room.pot || 100);
-      else alert('Yeh room nahi mila!');
-    });
-  });
-
-  document.getElementById('wr-start-btn').addEventListener('click', () => {
-    const init = buildInitialGameState(window._lastRoomPlayers || {});
-    if (window.fbStartRoomMatch) window.fbStartRoomMatch(currentRoom, init);
-    enterOnlineGame(); applyGameState(init);
-  });
-  document.getElementById('wr-leave-btn').addEventListener('click', () => {
-    if (window.fbLeaveRoom) window.fbLeaveRoom(currentRoom, playerName); goLobby();
-  });
-
-  document.querySelectorAll('.spk-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      activeVolSeat = parseInt(btn.getAttribute('data-seat'), 10);
-      document.getElementById('vol-name').textContent = NAMES[activeVolSeat];
-      document.getElementById('vol-slider').value = SEAT_VOL[activeVolSeat];
-      document.getElementById('vol-val').textContent = SEAT_VOL[activeVolSeat];
-      document.getElementById('vol-modal').style.display = 'flex';
-    });
-  });
-  document.getElementById('vol-slider').addEventListener('input', (e) => { document.getElementById('vol-val').textContent = e.target.value; });
-  document.getElementById('vol-save-btn').addEventListener('click', () => {
+  document.getElementById('vol-slider').oninput = e => document.getElementById('vol-val').textContent = e.target.value;
+  document.getElementById('vol-save-btn').onclick = () => {
     const v = parseInt(document.getElementById('vol-slider').value, 10);
-    SEAT_VOL[activeVolSeat] = v;
-    if (window.setPeerVolume) window.setPeerVolume(NAMES[activeVolSeat], v);
-    const btn = document.querySelector(`.spk-btn[data-seat="${activeVolSeat}"]`);
-    if (btn) { btn.textContent = v === 0 ? '🔇' : '🔊'; btn.classList.toggle('muted', v === 0); }
+    seatVol[activeVolSeat] = v;
+    if (G && window.setPeerVolume) window.setPeerVolume(G.names[activeVolSeat], v);
     document.getElementById('vol-modal').style.display = 'none';
-  });
+  };
 
-  document.getElementById('voice-btn').addEventListener('click', () => {
-    micOn = !micOn; if (window.toggleLocalMic) window.toggleLocalMic(micOn);
-    const b = document.getElementById('voice-btn'); b.textContent = micOn ? '🎙️' : '🔇'; b.classList.toggle('muted', !micOn);
-  });
-
-  document.getElementById('recap-btn').addEventListener('click', openRecap);
-  document.getElementById('close-recap-btn').addEventListener('click', () => document.getElementById('recap-modal').style.display = 'none');
-  document.getElementById('next-round-btn').addEventListener('click', nextRound);
-  document.getElementById('res-lobby-btn').addEventListener('click', goLobby);
-  document.getElementById('leave-btn').addEventListener('click', goLobby);
+  document.getElementById('voice-btn').onclick = () => {
+    micOn = !micOn; window.toggleLocalMic && window.toggleLocalMic(micOn);
+    const b = document.getElementById('voice-btn'); b.textContent = micOn ? '🎙️' : '🔇'; b.classList.toggle('red', !micOn);
+  };
+  document.getElementById('recap-btn').onclick = () => {
+    if (!G || !G.lastTrick) return;
+    document.getElementById('recap-winner').textContent = `Winner: ${G.names[G.lastWinner]}`;
+    document.getElementById('recap-grid').innerHTML = G.lastTrick.map(t => `<div class="recap-item ${t.player===G.lastWinner?'winner':''}"><div style="font-size:11px;font-weight:700;">${G.names[t.player]}</div><div class="card ${(t.card.s==='♥'||t.card.s==='♦')?'red':'black'} ${t.card.r==='10'?'ten':''}">${cardHtml(t.card)}</div></div>`).join('');
+    document.getElementById('recap-modal').style.display = 'flex';
+  };
+  document.getElementById('close-recap-btn').onclick = () => document.getElementById('recap-modal').style.display = 'none';
+  document.getElementById('next-round-btn').onclick = () => {
+    document.getElementById('result-modal').style.display = 'none';
+    G = createInitialState(isOnline ? window._lastPlayers : null);
+    renderAll(); sync(); advanceFlow();
+  };
+  document.getElementById('res-lobby-btn').onclick = goLobby;
+  document.getElementById('leave-btn').onclick = goLobby;
 });
 </script>
 </body>
