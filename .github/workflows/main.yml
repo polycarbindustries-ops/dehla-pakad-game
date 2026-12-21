@@ -33,20 +33,23 @@ jobs:
       - name: Sync web files to Android
         run: npx cap sync android
 
-      - name: Apply App Icon (icon.png)
+      - name: Resize & Apply App Icon (icon.png)
         run: |
           if [ -f "icon.png" ]; then
-            for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
-              if [ -d "$dir" ]; then
-                cp -f icon.png "$dir/ic_launcher.png"
-                cp -f icon.png "$dir/ic_launcher_round.png"
-                cp -f icon.png "$dir/ic_launcher_foreground.png"
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null
+            declare -A sizes=( ["mipmap-mdpi"]="48x48" ["mipmap-hdpi"]="72x72" ["mipmap-xhdpi"]="96x96" ["mipmap-xxhdpi"]="144x144" ["mipmap-xxxhdpi"]="192x192" )
+            for dir in "${!sizes[@]}"; do
+              target="android/app/src/main/res/$dir"
+              if [ -d "$target" ]; then
+                convert icon.png -resize "${sizes[$dir]}" -strip "$target/ic_launcher.png"
+                convert icon.png -resize "${sizes[$dir]}" -strip "$target/ic_launcher_round.png"
+                convert icon.png -resize "${sizes[$dir]}" -strip "$target/ic_launcher_foreground.png"
               fi
             done
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.png
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.png
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_foreground.png
-            echo "App icon applied cleanly!"
+            echo "App icons resized and applied cleanly!"
           fi
 
       - name: Add Mic Permissions to AndroidManifest.xml
