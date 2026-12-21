@@ -35,14 +35,14 @@
   .dehla-pop-img {
     width: 112px; border-radius: 10px; border: 3px solid var(--gold);
     box-shadow: 0 0 36px rgba(245,197,66,0.95); background: #fff;
-    animation: popIn 0.35s ease-out;
+    animation: popIn 0.3s ease-out;
   }
   #dehla-pop-text {
     margin-top: 12px; background: rgba(0,0,0,0.88); border: 2px solid var(--gold);
     color: var(--gold); padding: 6px 16px; border-radius: 99px;
     font-size: 14px; font-weight: 800; text-align: center;
   }
-  @keyframes popIn { 0% { transform: scale(0.35); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
   /* Lobby & Waiting Room */
   #lobby, #waiting-room {
@@ -52,11 +52,11 @@
   }
   #waiting-room { display: none; }
   .panel {
-    background: rgba(0,0,0,0.58); border: 1px solid rgba(245,197,66,0.45);
-    border-radius: 16px; padding: 16px; width: 100%; max-width: 420px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(245,197,66,0.45);
+    border-radius: 16px; padding: 15px; width: 100%; max-width: 420px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
   }
-  h1 { margin: 0 0 4px; color: var(--gold); text-align: center; font-size: 23px; }
+  h1 { margin: 0 0 4px; color: var(--gold); text-align: center; font-size: 22px; }
   .sub { text-align: center; font-size: 11px; color: #b8e0c9; margin-bottom: 10px; }
   .nav-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
   .nav-tab {
@@ -70,8 +70,24 @@
     width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #2e7d52;
     background: #0d331f; color: #fff; font-size: 13px; outline: none;
   }
+
+  /* 6-Avatar Picker */
+  .avatar-picker {
+    display: flex; justify-content: space-between; gap: 6px; margin: 6px 0 8px;
+  }
+  .av-opt {
+    flex: 1; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; cursor: pointer; transition: transform 0.15s ease;
+  }
+  .av-opt.selected {
+    border-color: var(--gold); background: rgba(245,197,66,0.22);
+    transform: scale(1.12); box-shadow: 0 0 12px rgba(245,197,66,0.65);
+  }
+
   .btn {
-    width: 100%; padding: 11px; margin-top: 9px; border: none; border-radius: 11px;
+    width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 11px;
     background: linear-gradient(135deg, #f5c542, #d49b1a); color: #1b1300;
     font-size: 13px; font-weight: 800; cursor: pointer;
   }
@@ -102,15 +118,15 @@
   .profit { color: #69f0ae; font-weight: 800; }
   .loss { color: #ff5252; font-weight: 800; }
 
-  /* Game Table */
+  /* Game Table (GPU-optimized) */
   #game {
     display: none; flex: 1; flex-direction: column;
     background: radial-gradient(circle at center, #1b7043 0%, #0d3620 75%, #061c10 100%);
-    position: relative;
+    position: relative; will-change: contents;
   }
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 8px; background: rgba(0,0,0,0.58); font-size: 10px; gap: 4px;
+    padding: 6px 8px; background: rgba(0,0,0,0.62); font-size: 10px; gap: 4px;
   }
   .badge {
     background: rgba(245,197,66,0.2); border: 1px solid var(--gold);
@@ -122,7 +138,7 @@
   }
   .top-btn {
     border: 1px solid rgba(255,255,255,0.35); color: #fff; background: #1565c0;
-    padding: 4px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; cursor: pointer;
+    padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; cursor: pointer;
   }
   .top-btn.green { background: #1b5e20; }
   .top-btn.red { background: #b71c1c; }
@@ -138,16 +154,17 @@
   .seat { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 10; }
   .avatar-wrap { position: relative; }
   .avatar {
-    width: 42px; height: 42px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: radial-gradient(circle, #2e7d52, #0b2919);
     border: 3px solid rgba(255,255,255,0.45);
-    display: flex; align-items: center; justify-content: center; font-size: 19px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    will-change: transform; transition: transform 0.18s ease, border-color 0.18s ease;
   }
-  .seat.active .avatar { border-color: var(--gold); box-shadow: 0 0 18px rgba(245,197,66,0.95); transform: scale(1.08); }
+  .seat.active .avatar { border-color: var(--gold); box-shadow: 0 0 16px rgba(245,197,66,0.9); transform: scale(1.08); }
   .spk-btn {
     position: absolute; bottom: -2px; right: -8px;
     background: #1b5e20; border: 1.5px solid #fff; color: #fff;
-    border-radius: 50%; width: 19px; height: 19px; font-size: 9px;
+    border-radius: 50%; width: 20px; height: 20px; font-size: 9px;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .spk-btn.muted { background: #b71c1c; }
@@ -157,10 +174,9 @@
     font-size: 10px; font-weight: 800; white-space: nowrap; display: none; z-index: 40;
   }
   .seat-name {
-    margin-top: 2px; background: rgba(0,0,0,0.7); padding: 2px 7px;
+    margin-top: 2px; background: rgba(0,0,0,0.72); padding: 2px 7px;
     border-radius: 8px; font-size: 10px; font-weight: 700; white-space: nowrap;
   }
-  /* Visual Seat Slots (Always relative to logged-in player at bottom) */
   #seat-2 { top: 4px; left: 50%; transform: translateX(-50%); }
   #seat-3 { left: 4px; top: 46%; transform: translateY(-50%); }
   #seat-1 { right: 4px; top: 46%; transform: translateY(-50%); }
@@ -207,14 +223,14 @@
     border: 2px solid rgba(245,197,66,0.75);
     display: none; flex-direction: column; align-items: center; justify-content: center;
     font-size: 9px; font-weight: 900; color: var(--gold); text-align: center;
-    z-index: 2; box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+    z-index: 2;
   }
   .trick-zone .trick-card {
     position: absolute !important; z-index: 5;
     width: var(--card-w) !important; height: var(--card-h) !important;
-    margin: 0 !important; transform: none !important;
+    margin: 0 !important; transform: translateZ(0) !important;
+    will-change: transform;
   }
-  /* Visual relative slots */
   .trick-zone .tc-0 { bottom: 8px; left: calc(50% - 29px); top: auto; right: auto; }
   .trick-zone .tc-1 { right: 10px; top: calc(50% - 41px); left: auto; bottom: auto; }
   .trick-zone .tc-2 { top: 8px; left: calc(50% - 29px); bottom: auto; right: auto; }
@@ -241,10 +257,11 @@
   .card {
     position: relative; width: var(--card-w); height: var(--card-h); min-width: var(--card-w);
     background: #fff; border-radius: 6px; border: 1px solid rgba(0,0,0,0.22);
-    box-shadow: 0 4px 9px rgba(0,0,0,0.5); cursor: pointer; overflow: hidden; user-select: none;
+    cursor: pointer; overflow: hidden; user-select: none;
+    transform: translateZ(0); will-change: transform;
   }
-  .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; position: relative; z-index: 1; }
-  .card.ten { border: 2.5px solid var(--gold); box-shadow: 0 0 12px rgba(245,197,66,0.9); }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .card.ten { border: 2.5px solid var(--gold); box-shadow: 0 0 10px rgba(245,197,66,0.85); }
   .card.locked { opacity: 0.45; filter: grayscale(35%); }
 
   .modal {
@@ -273,7 +290,7 @@
 <div id="lobby">
   <div class="panel">
     <h1>🃏 Dehla Pakad</h1>
-    <div class="sub" id="profile-crown">Max 4 Players • Relative Seats • Voice Chat</div>
+    <div class="sub" id="profile-crown">HD Voice Chat • 6 Avatars • Max 4 Players</div>
 
     <div class="nav-tabs">
       <div class="nav-tab active" data-tab="tab-play">🎮 Play</div>
@@ -288,6 +305,16 @@
 
       <label>Aapka Naam (Profile)</label>
       <input id="player-name" type="text" maxlength="15" value="Player 1" />
+
+      <label>Apna Avatar Chunein</label>
+      <div class="avatar-picker" id="avatar-picker">
+        <div class="av-opt selected" data-av="👨">👨</div>
+        <div class="av-opt" data-av="👩">👩</div>
+        <div class="av-opt" data-av="🧔">🧔</div>
+        <div class="av-opt" data-av="👧">👧</div>
+        <div class="av-opt" data-av="🧑">🧑</div>
+        <div class="av-opt" data-av="👵">👵</div>
+      </div>
 
       <button type="button" class="btn" id="btn-mode-bot">🤖 Play with Computer (Offline)</button>
       <button type="button" class="btn green" id="btn-show-create">🏠 Create Personal Room (Max 4)</button>
@@ -349,7 +376,7 @@
   </div>
 </div>
 
-<!-- 2. WAITING ROOM (MAX 4 PLAYERS) -->
+<!-- 2. WAITING ROOM -->
 <div id="waiting-room">
   <div class="panel">
     <h1>🏠 Room: <span id="wr-room-name">XYZ</span></h1>
@@ -406,17 +433,17 @@
 
     <div class="seat" id="seat-2">
       <div class="chat-bubble" id="cb-2"></div>
-      <div class="avatar-wrap"><div class="avatar">👩</div><div class="spk-btn" data-vseat="2">🔊</div></div>
+      <div class="avatar-wrap"><div class="avatar" id="av-2">👩</div><div class="spk-btn" data-vseat="2">🔊</div></div>
       <div class="seat-name" id="nm-2">—</div>
     </div>
     <div class="seat" id="seat-3">
       <div class="chat-bubble" id="cb-3"></div>
-      <div class="avatar-wrap"><div class="avatar">🧔</div><div class="spk-btn" data-vseat="3">🔊</div></div>
+      <div class="avatar-wrap"><div class="avatar" id="av-3">🧔</div><div class="spk-btn" data-vseat="3">🔊</div></div>
       <div class="seat-name" id="nm-3">—</div>
     </div>
     <div class="seat" id="seat-1">
       <div class="chat-bubble" id="cb-1"></div>
-      <div class="avatar-wrap"><div class="avatar">👧</div><div class="spk-btn" data-vseat="1">🔊</div></div>
+      <div class="avatar-wrap"><div class="avatar" id="av-1">👧</div><div class="spk-btn" data-vseat="1">🔊</div></div>
       <div class="seat-name" id="nm-1">—</div>
     </div>
 
@@ -426,7 +453,7 @@
 
     <div class="seat" id="seat-0">
       <div class="chat-bubble" id="cb-0"></div>
-      <div class="avatar" style="width:32px;height:32px;font-size:16px;">👨</div>
+      <div class="avatar" id="av-0" style="width:34px;height:34px;font-size:18px;">👨</div>
       <div class="seat-name" id="nm-0">You</div>
     </div>
   </div>
@@ -493,7 +520,7 @@
   </div>
 </div>
 
-<!-- FIREBASE + WEBRTC -->
+<!-- FIREBASE + HD WEBRTC VOICE (STUN + TURN + ICE QUEUE) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -524,25 +551,25 @@
     try { const res = await signInWithPopup(auth, new GoogleAuthProvider()); cb(res.user); }
     catch (e) { alert("Login Error: " + e.message); }
   };
-  window.fbSetPresence = (name) => {
+  window.fbSetPresence = (name, avatar) => {
     if (!db || !name) return;
     const pRef = ref(db, `players/${safe(name)}`);
-    set(pRef, { name, online: true, lastSeen: Date.now() });
+    set(pRef, { name, avatar: avatar || '👨', online: true, lastSeen: Date.now() });
     onDisconnect(pRef).update({ online: false, lastSeen: Date.now() });
   };
   window.fbWatchOnline = (cb) => { if (db) onValue(ref(db, 'players'), (s) => cb(s.val() || {})); };
   window.fbSendInvite = (from, to, room) => { if (db) push(ref(db, `invites/${safe(to)}`), { from, room, ts: Date.now() }); };
 
-  window.fbCreateRoom = (room, host, sCoins, potVal) => {
+  window.fbCreateRoom = (room, host, avatar, sCoins, potVal) => {
     if (!db) return;
     const rKey = room.trim().toUpperCase();
     set(ref(db, `rooms/${rKey}`), {
       roomName: rKey, host, startCoins: sCoins, pot: potVal, status: 'waiting',
-      players: { [safe(host)]: { name: host, team: 'A', online: true } },
+      players: { [safe(host)]: { name: host, avatar: avatar || '👨', team: 'A', online: true } },
       createdAt: Date.now()
     });
   };
-  window.fbJoinRoom = (room, pName, cb) => {
+  window.fbJoinRoom = (room, pName, avatar, cb) => {
     if (!db) { cb({ error: 'Database unavailable' }); return; }
     const rKey = room.trim().toUpperCase();
     onValue(ref(db, `rooms/${rKey}`), (snap) => {
@@ -550,14 +577,13 @@
       if (!val) { cb({ error: 'Yeh room nahi mila!' }); return; }
       const existing = val.players || {};
       const myKey = safe(pName);
-      // Max 4 players allowed — NO 5th player
       if (!existing[myKey] && Object.keys(existing).length >= 4) {
         cb({ error: 'Room Full hai! Ek room mein sirf 4 players khel sakte hain.' });
         return;
       }
       const pCount = Object.keys(existing).length;
       const team = existing[myKey]?.team || (pCount % 2 === 0 ? 'A' : 'B');
-      update(ref(db, `rooms/${rKey}/players/${myKey}`), { name: pName, team, online: true });
+      update(ref(db, `rooms/${rKey}/players/${myKey}`), { name: pName, avatar: avatar || '👨', team, online: true });
       cb(val);
     }, { onlyOnce: true });
   };
@@ -573,22 +599,55 @@
   window.fbWatchEvent = (room, cb) => { if (db && room && room !== 'AI-BOT') onValue(ref(db, `rooms/${room.trim().toUpperCase()}/event`), (s) => { if (s.val()) cb(s.val()); }); };
   window.fbSaveHistory = (entry) => { if (db) push(ref(db, 'history'), entry); };
 
-  // WebRTC Voice Chat
-  const peers = {};
-  let localStream = null;
-  window.startWebRTCVoice = async (room, myName) => {
-    if (!db || !room || room === 'AI-BOT') return;
-    try {
-      if (!localStream) {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (window.toast) window.toast('🎙️ Voice chat connected!');
+  // === HD WebRTC Voice Chat (STUN + OpenRelay TURN + Audio Processing) ===
+  const RTC_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
       }
+    ]
+  };
+  const peers = {};
+  const iceQueues = {};
+  let localStream = null;
+  let rtcStarted = false;
+
+  window.unlockRemoteAudios = () => {
+    document.querySelectorAll('#remote-audios audio').forEach(a => {
+      if (a.paused) a.play().catch(() => {});
+    });
+  };
+
+  window.startWebRTCVoice = async (room, myName) => {
+    if (!db || !room || room === 'AI-BOT' || rtcStarted) return;
+    rtcStarted = true;
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
+      if (window.toast) window.toast('🎙️ HD Voice Connected!');
     } catch (e) {
+      rtcStarted = false;
       if (window.toast) window.toast('⚠️ Mic permission allow karein!');
       return;
     }
+
     const rKey = room.trim().toUpperCase();
     const myKey = safe(myName);
+
     onValue(ref(db, `rooms/${rKey}/rtc/${myKey}`), async (snap) => {
       const data = snap.val();
       if (!data) return;
@@ -601,14 +660,26 @@
           await pc.setLocalDescription(ans);
           set(ref(db, `rooms/${rKey}/rtc/${fk}/${myKey}/answer`), { type: ans.type, sdp: ans.sdp });
           remove(ref(db, `rooms/${rKey}/rtc/${myKey}/${fk}/offer`));
+          flushIce(fk);
         } else if (msg.answer && peers[fk]) {
-          await peers[fk].setRemoteDescription(new RTCSessionDescription(msg.answer));
+          if (peers[fk].signalingState !== 'stable') {
+            await peers[fk].setRemoteDescription(new RTCSessionDescription(msg.answer));
+            flushIce(fk);
+          }
           remove(ref(db, `rooms/${rKey}/rtc/${myKey}/${fk}/answer`));
-        } else if (msg.ice && peers[fk]) {
-          try { await peers[fk].addIceCandidate(new RTCIceCandidate(msg.ice)); } catch (e) {}
+        } else if (msg.ice) {
+          const cand = new RTCIceCandidate(msg.ice);
+          if (peers[fk] && peers[fk].remoteDescription) {
+            try { await peers[fk].addIceCandidate(cand); } catch (e) {}
+          } else {
+            iceQueues[fk] = iceQueues[fk] || [];
+            iceQueues[fk].push(cand);
+          }
+          remove(ref(db, `rooms/${rKey}/rtc/${myKey}/${fk}/ice`));
         }
       }
     });
+
     onValue(ref(db, `rooms/${rKey}/players`), (snap) => {
       Object.keys(snap.val() || {}).forEach(async (pk) => {
         if (pk === myKey || peers[pk] || myKey > pk) return;
@@ -617,26 +688,56 @@
         await pc.setLocalDescription(offer);
         set(ref(db, `rooms/${rKey}/rtc/${pk}/${myKey}/offer`), { type: offer.type, sdp: offer.sdp });
       });
-    }, { onlyOnce: true });
+    });
   };
+
+  async function flushIce(fk) {
+    const q = iceQueues[fk];
+    if (!q || !peers[fk]) return;
+    while (q.length) {
+      try { await peers[fk].addIceCandidate(q.shift()); } catch (e) {}
+    }
+  }
+
   function mkPeer(rKey, myKey, rk) {
     if (peers[rk]) return peers[rk];
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const pc = new RTCPeerConnection(RTC_CONFIG);
     peers[rk] = pc;
     if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.onicecandidate = (e) => { if (e.candidate) set(ref(db, `rooms/${rKey}/rtc/${rk}/${myKey}/ice`), e.candidate.toJSON()); };
+    pc.onicecandidate = (e) => {
+      if (e.candidate) set(ref(db, `rooms/${rKey}/rtc/${rk}/${myKey}/ice`), e.candidate.toJSON());
+    };
     pc.ontrack = (e) => {
       let a = document.getElementById(`aud-${rk}`);
-      if (!a) { a = document.createElement('audio'); a.id = `aud-${rk}`; a.autoplay = true; document.getElementById('remote-audios').appendChild(a); }
+      if (!a) {
+        a = document.createElement('audio');
+        a.id = `aud-${rk}`;
+        a.autoplay = true;
+        a.playsInline = true;
+        document.getElementById('remote-audios').appendChild(a);
+      }
       a.srcObject = e.streams[0];
+      a.play().catch(() => {});
     };
     return pc;
   }
-  window.toggleLocalMic = (on) => { if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = on; }); };
-  window.setPeerVolume = (n, v) => { const a = document.getElementById(`aud-${safe(n)}`); if (a) a.volume = Math.max(0, Math.min(1, v / 100)); };
+
+  window.stopWebRTCVoice = () => {
+    Object.values(peers).forEach(pc => { try { pc.close(); } catch (e) {} });
+    Object.keys(peers).forEach(k => delete peers[k]);
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    rtcStarted = false;
+  };
+  window.toggleLocalMic = (on) => {
+    if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = on; });
+  };
+  window.setPeerVolume = (n, v) => {
+    const a = document.getElementById(`aud-${safe(n)}`);
+    if (a) a.volume = Math.max(0, Math.min(1, v / 100));
+  };
 </script>
 
-<!-- GAME ENGINE -->
+<!-- FAST GAME ENGINE -->
 <script>
 const SUITS = ['♠','♥','♦','♣'];
 const SUIT_CODE = { '♠':'S', '♥':'H', '♦':'D', '♣':'C' };
@@ -648,6 +749,7 @@ let settings = JSON.parse(localStorage.getItem('dp_settings') || '{"sarRule":"2s
 if (!settings.sarRule) settings.sarRule = '2sar';
 
 let playerName = localStorage.getItem('dp_name') || 'Player 1';
+let playerAvatar = localStorage.getItem('dp_avatar') || '👨';
 let matchHistory = JSON.parse(localStorage.getItem('dp_history') || '[]');
 let teamStats = JSON.parse(localStorage.getItem('dp_team_stats') || '{"winsA":0,"winsB":0,"dehlaA":0,"dehlaB":0}');
 
@@ -658,7 +760,6 @@ let roundNumber = 1, lastWinnerSeat = 0, lastEventTs = 0;
 let seatVol = [100,100,100,100], activeVolRealSeat = 1;
 let aiTimer = null, turnTimer = null, trickTimer = null, turnSecs = 15;
 
-// Seat Rotation Helpers: Each player ALWAYS sees themselves at visual slot 0 (Bottom)
 const toVisual = (realSeat) => (realSeat - mySeat + 4) % 4;
 const toReal = (visualSlot) => (visualSlot + mySeat) % 4;
 
@@ -681,7 +782,7 @@ function startBGM() {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'sine'; o.frequency.value = seq[i++ % seq.length];
       g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.022, audioCtx.currentTime + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.02, audioCtx.currentTime + 0.35);
       g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.0);
       o.connect(g); g.connect(audioCtx.destination);
       o.start(); o.stop(audioCtx.currentTime + 2.1);
@@ -713,15 +814,15 @@ function sfx(type) {
 window.toast = function(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
-  clearTimeout(window.toast._t); window.toast._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  clearTimeout(window.toast._t); window.toast._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
 };
 function confetti() {
   const c = document.getElementById('confetti');
   c.style.display = 'block'; c.width = window.innerWidth; c.height = window.innerHeight;
   const ctx = c.getContext('2d');
-  const p = Array.from({length: 75}, () => ({ x: Math.random()*c.width, y: -20-Math.random()*120, vy: 3+Math.random()*4, col: ['#ffd700','#ff5252','#69f0ae','#40c4ff','#fff'][Math.floor(Math.random()*5)] }));
+  const p = Array.from({length: 65}, () => ({ x: Math.random()*c.width, y: -20-Math.random()*120, vy: 3.5+Math.random()*4, col: ['#ffd700','#ff5252','#69f0ae','#40c4ff','#fff'][Math.floor(Math.random()*5)] }));
   let f = 0;
-  const step = () => { ctx.clearRect(0,0,c.width,c.height); p.forEach(a=>{a.y+=a.vy;ctx.fillStyle=a.col;ctx.fillRect(a.x,a.y,7,11);}); if(++f<110) requestAnimationFrame(step); else c.style.display='none'; };
+  const step = () => { ctx.clearRect(0,0,c.width,c.height); p.forEach(a=>{a.y+=a.vy;ctx.fillStyle=a.col;ctx.fillRect(a.x,a.y,7,11);}); if(++f<95) requestAnimationFrame(step); else c.style.display='none'; };
   step();
 }
 function dehlaPop(suits, winner) {
@@ -729,7 +830,7 @@ function dehlaPop(suits, winner) {
   document.getElementById('dehla-pop-cards').innerHTML = suits.map(s => `<img class="dehla-pop-img" src="https://deckofcardsapi.com/static/img/0${SUIT_CODE[s]}.png" />`).join('');
   document.getElementById('dehla-pop-text').textContent = `🎉 ${winner} ne ${suits.map(s=>'10'+s).join(' ')} jeeta!`;
   w.style.display = 'flex'; sfx('dehla'); confetti();
-  setTimeout(() => { w.style.display = 'none'; }, 2000);
+  setTimeout(() => { w.style.display = 'none'; }, 1900);
 }
 function preloadAllCards() {
   for (const s of SUITS) for (const r of RANKS) {
@@ -767,29 +868,25 @@ function createInitialState(roomPlayers, firstTurnSeat) {
   const nm = document.getElementById('player-name').value.trim() || playerName;
   playerName = nm; localStorage.setItem('dp_name', nm);
   const names = [nm, 'Bot-Neha', 'Bot-Priya', 'Bot-Vikram'];
+  const avatars = [playerAvatar, '👧', '👩', '🧔'];
+
   if (roomPlayers) {
     const arr = Object.values(roomPlayers);
-    const tA = arr.filter(p => p.team === 'A').map(p => p.name);
-    const tB = arr.filter(p => p.team === 'B').map(p => p.name);
-    if (tA[0]) names[0] = tA[0];
-    if (tB[0]) names[1] = tB[0];
-    if (tA[1]) names[2] = tA[1];
-    if (tB[1]) names[3] = tB[1];
+    const tA = arr.filter(p => p.team === 'A');
+    const tB = arr.filter(p => p.team === 'B');
+    if (tA[0]) { names[0] = tA[0].name; avatars[0] = tA[0].avatar || '👨'; }
+    if (tB[0]) { names[1] = tB[0].name; avatars[1] = tB[0].avatar || '👧'; }
+    if (tA[1]) { names[2] = tA[1].name; avatars[2] = tA[1].avatar || '👩'; }
+    if (tB[1]) { names[3] = tB[1].name; avatars[3] = tB[1].avatar || '🧔'; }
   }
   const startSeat = (typeof firstTurnSeat === 'number') ? firstTurnSeat : 0;
   return {
-    names, deck: d, hands, trump: null, remainingDealt: (deal === 13),
+    names, avatars, deck: d, hands, trump: null, remainingDealt: (deal === 13),
     trick: [], lastTrick: null, lastWinner: null,
     turn: startSeat, leadSuit: null,
-    dehle: [[], []],
-    sarWon: [0, 0],
-    cardsWon: [0, 0],
-    pileCards: 0,
-    pileDehlas: [],
-    pileOwnerPlayer: null,
-    dehlaResetDone: false,
-    roundNo: roundNumber,
-    finished: false
+    dehle: [[], []], sarWon: [0, 0], cardsWon: [0, 0],
+    pileCards: 0, pileDehlas: [], pileOwnerPlayer: null, dehlaResetDone: false,
+    roundNo: roundNumber, finished: false
   };
 }
 
@@ -804,13 +901,15 @@ function renderAll() {
   if (!Array.isArray(G.sarWon)) G.sarWon = [0, 0];
   if (!Array.isArray(G.cardsWon)) G.cardsWon = [0, 0];
   if (!Array.isArray(G.pileDehlas)) G.pileDehlas = [];
+  const avList = G.avatars || ['👨','👧','👩','🧔'];
 
-  // Map real seats onto visual slots so logged-in user is ALWAYS at slot 0 (Bottom)
   for (let real = 0; real < 4; real++) {
     const vSlot = toVisual(real);
     const nmEl = document.getElementById(`nm-${vSlot}`);
+    const avEl = document.getElementById(`av-${vSlot}`);
     const teamTag = (real === 0 || real === 2) ? 'A' : 'B';
     if (nmEl) nmEl.textContent = `${G.names[real]} (${teamTag})${real === mySeat ? ' • You' : ''}`;
+    if (avEl) avEl.textContent = avList[real] || '👨';
     const seatEl = document.getElementById(`seat-${vSlot}`);
     if (seatEl) seatEl.classList.toggle('active', G.turn === real && G.trick.length < 4);
   }
@@ -855,7 +954,6 @@ function renderAll() {
     pb.style.display = 'none';
   }
 
-  // Trick cards placed at relative visual slot (tc-0 bottom, tc-1 right, tc-2 top, tc-3 left)
   const tz = document.getElementById('trick-zone');
   Array.from(tz.querySelectorAll('.trick-card')).forEach(el => {
     const keep = G.trick.some(t => `${t.player}-${t.card.r}-${t.card.s}` === el.dataset.key);
@@ -872,7 +970,6 @@ function renderAll() {
     tz.appendChild(d);
   });
 
-  // My hand
   const handEl = document.getElementById('my-hand');
   handEl.innerHTML = '';
   const myCards = (G.hands && G.hands[mySeat] ? G.hands[mySeat] : []).slice().sort((a,b) => a.s===b.s ? RANK_VAL[b.r]-RANK_VAL[a.r] : a.s.localeCompare(b.s));
@@ -883,7 +980,10 @@ function renderAll() {
     const locked = (G.turn === mySeat && hasLead && c.s !== G.leadSuit);
     d.className = `card ${c.r==='10'?'ten':''} ${locked?'locked':''}`;
     d.innerHTML = cardHtml(c);
-    d.onclick = () => playCard(mySeat, origIdx);
+    d.onclick = () => {
+      if (window.unlockRemoteAudios) window.unlockRemoteAudios();
+      playCard(mySeat, origIdx);
+    };
     handEl.appendChild(d);
   });
 }
@@ -913,9 +1013,7 @@ function chooseSmartCardIndex(player) {
   const pool = safeNonDehla.length > 0 ? safeNonDehla : legal;
 
   const trumpTen = pool.find(x => x.c.r === '10' && G.trump && x.c.s === G.trump);
-  if (trumpTen && (!curWin || cardPower(trumpTen.c) > cardPower(curWin.card))) {
-    return trumpTen.i;
-  }
+  if (trumpTen && (!curWin || cardPower(trumpTen.c) > cardPower(curWin.card))) return trumpTen.i;
 
   if (!curWin) {
     const sortedDesc = pool.slice().sort((a, b) => RANK_VAL[b.c.r] - RANK_VAL[a.c.r]);
@@ -957,7 +1055,7 @@ function advanceFlow() {
     aiTimer = setTimeout(() => {
       const idx = chooseSmartCardIndex(G.turn);
       if (idx !== -1) playCard(G.turn, idx);
-    }, 650);
+    }, 550);
   } else if (G.turn === mySeat) {
     const limit = parseInt(settings.turnTimer, 10) || 0;
     const pill = document.getElementById('turn-timer-pill');
@@ -1140,6 +1238,7 @@ function renderHistory() {
 
 function goLobby() {
   clearTimers(); stopBGM();
+  if (window.stopWebRTCVoice) window.stopWebRTCVoice();
   document.getElementById('exit-modal').style.display = 'none';
   document.getElementById('game').style.display = 'none';
   document.getElementById('waiting-room').style.display = 'none';
@@ -1150,7 +1249,6 @@ function goLobby() {
 
 function confirmAndExit() {
   if (isOnline && G && mySeat >= 0) {
-    // Replace exiting player with a Bot so game continues for everyone
     const oldName = G.names[mySeat];
     G.names[mySeat] = `Bot-${oldName}`;
     sync();
@@ -1189,10 +1287,9 @@ function openWaiting(rName, sCoins, pVal) {
     const tA = arr.filter(p=>p.team==='A'), tB = arr.filter(p=>p.team==='B');
     document.getElementById('wr-ta-cnt').textContent = tA.length;
     document.getElementById('wr-tb-cnt').textContent = tB.length;
-    document.getElementById('wr-team-a').innerHTML = tA.map(p=>`<div>• ${p.name}</div>`).join('') || '—';
-    document.getElementById('wr-team-b').innerHTML = tB.map(p=>`<div>• ${p.name}</div>`).join('') || '—';
-    document.getElementById('wr-players-list').innerHTML = arr.map(p => `<div class="list-item"><span><span class="dot"></span>${p.name} (${p.team})</span>${p.name===playerName?`<span><button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">A</button> <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">B</button></span>`:''}</div>`).join('');
-    // All 2, 3, or 4 players enter together immediately when Host starts match
+    document.getElementById('wr-team-a').innerHTML = tA.map(p=>`<div>${p.avatar||'👨'} ${p.name}</div>`).join('') || '—';
+    document.getElementById('wr-team-b').innerHTML = tB.map(p=>`<div>${p.avatar||'👩'} ${p.name}</div>`).join('') || '—';
+    document.getElementById('wr-players-list').innerHTML = arr.map(p => `<div class="list-item"><span><span class="dot"></span>${p.avatar||'👨'} ${p.name} (${p.team})</span>${p.name===playerName?`<span><button class="small-btn blue" onclick="window.fbSetTeam('${currentRoom}','${playerName}','A')">A</button> <button class="small-btn red" onclick="window.fbSetTeam('${currentRoom}','${playerName}','B')">B</button></span>`:''}</div>`).join('');
     if (room.status === 'playing' && document.getElementById('game').style.display !== 'flex') {
       enterOnline(room.game || null);
     }
@@ -1231,10 +1328,7 @@ function enterOnline(initialGame) {
   });
 
   if (window.fbWatchEvent) window.fbWatchEvent(currentRoom, (ev) => {
-    if (ev && ev.ts > lastEventTs) {
-      lastEventTs = ev.ts;
-      window.toast(ev.msg);
-    }
+    if (ev && ev.ts > lastEventTs) { lastEventTs = ev.ts; window.toast(ev.msg); }
   });
   startBGM();
 }
@@ -1249,10 +1343,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('set-bgm').value = settings.bgm;
   renderHistory();
 
+  // Avatar picker logic
+  document.querySelectorAll('.av-opt').forEach(opt => {
+    opt.classList.toggle('selected', opt.getAttribute('data-av') === playerAvatar);
+    opt.onclick = () => {
+      document.querySelectorAll('.av-opt').forEach(x => x.classList.remove('selected'));
+      opt.classList.add('selected');
+      playerAvatar = opt.getAttribute('data-av');
+      localStorage.setItem('dp_avatar', playerAvatar);
+      if (window.fbSetPresence) window.fbSetPresence(playerName, playerAvatar);
+    };
+  });
+
   document.getElementById('player-name').addEventListener('change', (e) => {
     playerName = e.target.value.trim() || 'Player 1';
     localStorage.setItem('dp_name', playerName);
-    if (window.fbSetPresence) window.fbSetPresence(playerName);
+    if (window.fbSetPresence) window.fbSetPresence(playerName, playerAvatar);
   });
 
   document.querySelectorAll('.nav-tab').forEach(t => t.onclick = () => {
@@ -1267,17 +1373,17 @@ document.addEventListener('DOMContentLoaded', () => {
     playerName = u.displayName || 'Player'; localStorage.setItem('dp_name', playerName);
     document.getElementById('player-name').value = playerName;
     document.getElementById('auth-status').textContent = `✅ ${playerName}`;
-    window.fbSetPresence && window.fbSetPresence(playerName);
+    window.fbSetPresence && window.fbSetPresence(playerName, playerAvatar);
   });
 
   const syncPresenceTimer = setInterval(() => {
     if (window.fbSetPresence && window.fbWatchOnline) {
       clearInterval(syncPresenceTimer);
-      window.fbSetPresence(playerName);
+      window.fbSetPresence(playerName, playerAvatar);
       window.fbWatchOnline(p => {
         const list = Object.values(p).filter(x => x && x.online);
         document.getElementById('online-count').textContent = list.length;
-        document.getElementById('worldwide-list').innerHTML = list.map(x => `<div class="list-item"><span><span class="dot"></span>${x.name}</span>${x.name===playerName?'(You)':`<button class="small-btn green" onclick="window.fbSendInvite('${playerName}','${x.name}','${currentRoom}');alert('Sent!')">Invite</button>`}</div>`).join('') || '<div class="list-item"><span style="color:#bbb;">Koi online nahi</span></div>';
+        document.getElementById('worldwide-list').innerHTML = list.map(x => `<div class="list-item"><span><span class="dot"></span>${x.avatar||'👨'} ${x.name}</span>${x.name===playerName?'(You)':`<button class="small-btn green" onclick="window.fbSendInvite('${playerName}','${x.name}','${currentRoom}');alert('Sent!')">Invite</button>`}</div>`).join('') || '<div class="list-item"><span style="color:#bbb;">Koi online nahi</span></div>';
       });
     }
   }, 400);
@@ -1303,13 +1409,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = document.getElementById('create-room-name').value.trim() || 'XYZ';
     const sc = parseInt(document.getElementById('create-start-coins').value, 10);
     const pv = parseInt(document.getElementById('create-pot').value, 10);
-    window.fbCreateRoom && window.fbCreateRoom(r, playerName, sc, pv);
+    window.fbCreateRoom && window.fbCreateRoom(r, playerName, playerAvatar, sc, pv);
     openWaiting(r, sc, pv);
   };
   document.getElementById('btn-join-room').onclick = () => {
     playerName = document.getElementById('player-name').value.trim() || 'Player 1'; localStorage.setItem('dp_name', playerName);
     const r = document.getElementById('join-room-name').value.trim(); if (!r) return;
-    window.fbJoinRoom && window.fbJoinRoom(r, playerName, rm => {
+    window.fbJoinRoom && window.fbJoinRoom(r, playerName, playerAvatar, rm => {
       if (rm && rm.error) alert(rm.error);
       else if (rm) openWaiting(r, rm.startCoins||500, rm.pot||100);
     });
@@ -1352,6 +1458,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   document.getElementById('voice-btn').onclick = () => {
+    if (window.unlockRemoteAudios) window.unlockRemoteAudios();
     micOn = !micOn;
     window.toggleLocalMic && window.toggleLocalMic(micOn);
     const b = document.getElementById('voice-btn');
@@ -1360,13 +1467,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.toast(micOn ? '🎙️ Mic ON' : '🔇 Mic Muted');
   };
 
-  // Exit confirmation modal handlers
-  document.getElementById('leave-btn').onclick = () => {
-    document.getElementById('exit-modal').style.display = 'flex';
-  };
-  document.getElementById('exit-cancel-btn').onclick = () => {
-    document.getElementById('exit-modal').style.display = 'none';
-  };
+  document.getElementById('leave-btn').onclick = () => { document.getElementById('exit-modal').style.display = 'flex'; };
+  document.getElementById('exit-cancel-btn').onclick = () => { document.getElementById('exit-modal').style.display = 'none'; };
   document.getElementById('exit-ok-btn').onclick = confirmAndExit;
 
   document.getElementById('recap-btn').onclick = () => {
